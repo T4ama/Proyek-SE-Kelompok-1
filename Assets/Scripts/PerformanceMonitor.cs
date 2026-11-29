@@ -7,7 +7,7 @@ using UnityEngine.InputSystem;
 
 public class PerformanceMonitor : MonoBehaviour
 {
-    [Header("Performance Settings")]
+    [Header("Pengaturan Panel (Komponen 4.5)")]
     public bool showMonitor = true;
 #if ENABLE_INPUT_SYSTEM
     public Key toggleKey = Key.F3;
@@ -15,29 +15,42 @@ public class PerformanceMonitor : MonoBehaviour
     public KeyCode toggleKey = KeyCode.F3;
 #endif
 
-    [Header("Display Settings")]
-    public int fontSize = 18;
+    [Header("Parameter Wajib Kelompok 1")]
+    public long triangleBudget = 120000; // Batas anggaran segitiga Kelompok 1
+    public Color primaryTosca = new Color(0f, 0.663f, 0.616f); // Warna utama #00A99D
+    public Color overBudgetColor = new Color(1f, 0.35f, 0.35f);
+
+    [Header("Tampilan")]
+    public int fontSize = 16;
 
     private float deltaTime;
     private ProfilerRecorder trianglesRecorder;
+    private ProfilerRecorder batchesRecorder;
+    private ProfilerRecorder setPassRecorder;
+
+    private GUIStyle labelStyle;
+    private GUIStyle statusStyle;
 
     private void OnEnable()
     {
         trianglesRecorder = ProfilerRecorder.StartNew(ProfilerCategory.Render, "Triangles Count");
+        batchesRecorder = ProfilerRecorder.StartNew(ProfilerCategory.Render, "Batches Count");
+        setPassRecorder = ProfilerRecorder.StartNew(ProfilerCategory.Render, "SetPass Calls Count");
     }
 
     private void OnDisable()
     {
-        if (trianglesRecorder.Valid)
-            trianglesRecorder.Dispose();
+        if (trianglesRecorder.Valid) trianglesRecorder.Dispose();
+        if (batchesRecorder.Valid) batchesRecorder.Dispose();
+        if (setPassRecorder.Valid) setPassRecorder.Dispose();
     }
 
     private void Update()
     {
-        // Menghitung frame time dengan smoothing
+        // Exponential moving average agar pembacaan ms & FPS stabil dibaca
         deltaTime += (Time.unscaledDeltaTime - deltaTime) * 0.1f;
 
-        // Toggle panel menggunakan tombol toggleKey (default: F3)
+        // Toggle panel saat presentasi (default: F3)
 #if ENABLE_INPUT_SYSTEM
         if (Keyboard.current != null && Keyboard.current[toggleKey].wasPressedThisFrame)
         {
@@ -56,41 +69,58 @@ public class PerformanceMonitor : MonoBehaviour
         if (!showMonitor)
             return;
 
-        float frameTime = deltaTime * 1000f;
+        if (labelStyle == null)
+        {
+            labelStyle = new GUIStyle(GUI.skin.label);
+            labelStyle.normal.textColor = Color.white;
+            statusStyle = new GUIStyle(GUI.skin.label);
+            statusStyle.fontStyle = FontStyle.Bold;
+        }
+
+        labelStyle.fontSize = fontSize;
+        statusStyle.fontSize = fontSize;
+
+        float frameTimeMs = deltaTime * 1000f;
         float fps = deltaTime > 0f ? 1f / deltaTime : 0f;
+        long triangles = GetTriangleCount();
+        long batches = batchesRecorder.Valid ? batchesRecorder.LastValue : 0;
+        long setPassCalls = setPassRecorder.Valid ? setPassRecorder.LastValue : 0;
 
-        GUIStyle style = new GUIStyle(GUI.skin.label);
-        style.fontSize = fontSize;
-        style.normal.textColor = Color.white;
+        float budgetPercent = triangleBudget > 0 ? (triangles * 100f) / triangleBudget : 0f;
+        bool withinBudget = triangles <= triangleBudget;
+        statusStyle.normal.textColor = withinBudget ? primaryTosca : overBudgetColor;
+        string budgetStatus = withinBudget ? "AMAN (Dalam Anggaran)" : "MELEBIHI ANGGARAN!";
 
-        // Background panel
-        GUI.Box(new Rect(10, 10, 250, 110), "");
+        GUI.Box(new Rect(10, 10, 360, 160), "");
 
-        // FPS
         GUI.Label(
-            new Rect(20, 20, 230, 25),
-            $"FPS: {fps:0.0}",
-            style
-        );
-
-        // Frame time
-        GUI.Label(
-            new Rect(20, 45, 230, 25),
-            $"Frame Time: {frameTime:0.00} ms",
-            style
-        );
-
-        // Triangle count
-        GUI.Label(
-            new Rect(20, 70, 230, 25),
-            $"Triangles: {GetTriangleCount():N0}",
-            style
+            new Rect(20, 18, 340, 26),
+            $"Waktu Bingkai: {frameTimeMs:0.00} ms ({fps:0.0} FPS)",
+            labelStyle
         );
 
         GUI.Label(
-            new Rect(20, 95, 230, 25),
-            $"Press {toggleKey} to toggle",
-            style
+            new Rect(20, 44, 340, 26),
+            $"Segitiga: {triangles:N0} / {triangleBudget:N0} ({budgetPercent:0.1}%)",
+            labelStyle
+        );
+
+        GUI.Label(
+            new Rect(20, 70, 340, 26),
+            $"Status: {budgetStatus}",
+            statusStyle
+        );
+
+        GUI.Label(
+            new Rect(20, 96, 340, 26),
+            $"Batches: {batches:N0} | SetPass: {setPassCalls:N0}",
+            labelStyle
+        );
+
+        GUI.Label(
+            new Rect(20, 126, 340, 24),
+            $"Tekan {toggleKey} untuk tampil/sembunyi",
+            labelStyle
         );
     }
 
@@ -99,13 +129,13 @@ public class PerformanceMonitor : MonoBehaviour
         if (SystemInfo.graphicsDeviceType == GraphicsDeviceType.Null)
             return 0;
 
-        if (trianglesRecorder.Valid)
+        if (trianglesRecorder.Valid && trianglesRecorder.LastValue > 0)
             return trianglesRecorder.LastValue;
 
 #if UNITY_EDITOR
         return UnityEditor.UnityStats.triangles;
 #else
-        return 0;
+        return trianglesRecorder.Valid ? trianglesRecorder.LastValue : 0;
 #endif
     }
 }
