@@ -49059,9 +49059,7 @@ MonoBehaviour:
   showMonitor: 1
   toggleKey: 96
   triangleBudget: 120000
-  primaryTosca: {r: 0, g: 0.663, b: 0.616, a: 1}
-  overBudgetColor: {r: 1, g: 0.35, b: 0.35, a: 1}
-  fontSize: 16
+  fontSize: 18
 --- !u!1 &1061593462
 GameObject:
   m_ObjectHideFlags: 0
