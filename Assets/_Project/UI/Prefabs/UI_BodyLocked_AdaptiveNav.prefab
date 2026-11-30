@@ -149,7 +149,6 @@ GameObject:
   - component: {fileID: 7658901606449063816}
   - component: {fileID: 9129313658984037566}
   - component: {fileID: 8296403031134399378}
-  - component: {fileID: 3481175979819941159}
   - component: {fileID: 7780703318613957479}
   m_Layer: 5
   m_Name: UI_BodyLocked_AdaptiveNav
@@ -242,21 +241,6 @@ MonoBehaviour:
   m_BlockingMask:
     serializedVersion: 2
     m_Bits: 4294967295
---- !u!114 &3481175979819941159
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 3076663641859870194}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: f2adbb399f4c93346abc901610467e0a, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::BodyLockedUI
-  playerCamera: {fileID: 0}
-  followSpeed: 2.5
-  offset: {x: 0, y: -0.25, z: 1.5}
 --- !u!114 &7780703318613957479
 MonoBehaviour:
   m_ObjectHideFlags: 0
