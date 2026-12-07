@@ -59,9 +59,9 @@ public class PerformanceMonitor : MonoBehaviour
         float frameTimeMs = deltaTime * 1000f;
         long triangles = trianglesRecorder.Valid ? trianglesRecorder.LastValue : 0;
 
-        GUI.Box(new Rect(10, 10, 310, 95), "");
-        GUI.Label(new Rect(20, 18, 290, 25), $"Waktu Bingkai: {frameTimeMs:0.00} ms", labelStyle);
-        GUI.Label(new Rect(20, 43, 290, 25), $"Segitiga: {triangles:N0} / {triangleBudget:N0}", labelStyle);
-        GUI.Label(new Rect(20, 68, 290, 25), $"Tekan {toggleKey} untuk tampil/sembunyi", labelStyle);
+        GUI.Box(new Rect(10, 50, 310, 95), "");
+        GUI.Label(new Rect(20, 58, 290, 25), $"Waktu Bingkai: {frameTimeMs:0.00} ms", labelStyle);
+        GUI.Label(new Rect(20, 83, 290, 25), $"Segitiga: {triangles:N0} / {triangleBudget:N0}", labelStyle);
+        GUI.Label(new Rect(20, 108, 290, 25), $"Tekan {toggleKey} untuk tampil/sembunyi", labelStyle);
     }
 }
