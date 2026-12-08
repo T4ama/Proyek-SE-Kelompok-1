@@ -101,3 +101,52 @@ class HysteresisFilterTests(unittest.TestCase):
         results = [filter_.update(2, 0.90, c_count=2, r_count=3) for _ in range(4)]
 
         self.assertEqual(results, ["Tenang", "Tenang", "Tenang", "Panik"])
+
+    def test_four_stable_windows_recover_from_panic_only(self):
+        for initial_label, expected in (
+            (1, ["Ragu-Ragu"] * 4),
+            (2, ["Panik", "Panik", "Panik", "Tenang"]),
+        ):
+            with self.subTest(initial_label=initial_label):
+                filter_ = HysteresisFilter(initial_label=initial_label)
+
+                results = [filter_.update(2, 0.95, v=0.49, omega=44.9) for _ in range(4)]
+
+                self.assertEqual(results, expected)
+
+    def test_nonqualifying_movement_restarts_panic_recovery(self):
+        for features in (
+            {"v": 0.5, "omega": 44.9},
+            {"v": 0.49, "omega": 45.0},
+            {"v": 0.49},
+            {"omega": 44.9},
+        ):
+            with self.subTest(features=features):
+                filter_ = HysteresisFilter(initial_label=2)
+
+                for _ in range(3):
+                    self.assertEqual(filter_.update(2, 0.95, v=0.49, omega=44.9), "Panik")
+                self.assertEqual(filter_.update(2, 0.95, **features), "Panik")
+                results = [filter_.update(2, 0.95, v=0.49, omega=44.9) for _ in range(4)]
+
+                self.assertEqual(results, ["Panik", "Panik", "Panik", "Tenang"])
+
+    def test_interrupt_restarts_candidate_count_without_changing_official_state(self):
+        filter_ = HysteresisFilter(initial_label=1)
+
+        self.assertEqual(filter_.update(0, 0.80), "Ragu-Ragu")
+        self.assertEqual(filter_.update(0, 0.80), "Ragu-Ragu")
+        filter_.interrupt()
+        results = [filter_.update(0, 0.80) for _ in range(3)]
+
+        self.assertEqual(results, ["Ragu-Ragu", "Ragu-Ragu", "Tenang"])
+
+    def test_interrupt_restarts_panic_recovery(self):
+        filter_ = HysteresisFilter(initial_label=2)
+
+        for _ in range(3):
+            self.assertEqual(filter_.update(2, 0.95, v=0.49, omega=44.9), "Panik")
+        filter_.interrupt()
+        results = [filter_.update(2, 0.95, v=0.49, omega=44.9) for _ in range(4)]
+
+        self.assertEqual(results, ["Panik", "Panik", "Panik", "Tenang"])
