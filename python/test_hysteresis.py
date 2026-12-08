@@ -1,4 +1,5 @@
 import unittest
+from itertools import combinations
 
 from hysteresis import HysteresisFilter
 
@@ -63,3 +64,40 @@ class HysteresisFilterTests(unittest.TestCase):
         results = [filter_.update(1, 0.85, c_count=2) for _ in range(3)]
 
         self.assertEqual(results, ["Panik", "Panik", "Ragu-Ragu"])
+
+    def test_panic_becomes_official_on_fourth_window_with_any_two_indicators(self):
+        indicators = (("v", 2.2), ("omega", 120.0), ("c_count", 2), ("r_count", 3))
+        for pair in combinations(indicators, 2):
+            with self.subTest(indicators=pair):
+                filter_ = HysteresisFilter()
+
+                results = [filter_.update(2, 0.90, **dict(pair)) for _ in range(4)]
+
+                self.assertEqual(results, ["Tenang", "Tenang", "Tenang", "Panik"])
+
+    def test_nonqualifying_window_restarts_panic_count(self):
+        for confidence, features in (
+            (0.89, {"v": 2.2, "omega": 120.0}),
+            (0.90, {"v": 2.19, "omega": 120.0}),
+            (0.90, {"v": 2.2, "omega": 119.9}),
+            (0.90, {"c_count": 1, "r_count": 3}),
+            (0.90, {"c_count": 2, "r_count": 2}),
+        ):
+            with self.subTest(confidence=confidence, features=features):
+                filter_ = HysteresisFilter()
+
+                for _ in range(3):
+                    self.assertEqual(filter_.update(2, 0.90, v=2.2, omega=120.0), "Tenang")
+                self.assertEqual(filter_.update(2, confidence, **features), "Tenang")
+                results = [filter_.update(2, 0.90, v=2.2, omega=120.0) for _ in range(4)]
+
+                self.assertEqual(results, ["Tenang", "Tenang", "Tenang", "Panik"])
+
+    def test_hesitation_windows_do_not_count_toward_panic(self):
+        filter_ = HysteresisFilter()
+
+        self.assertEqual(filter_.update(1, 0.85, c_count=2), "Tenang")
+        self.assertEqual(filter_.update(1, 0.85, c_count=2), "Tenang")
+        results = [filter_.update(2, 0.90, c_count=2, r_count=3) for _ in range(4)]
+
+        self.assertEqual(results, ["Tenang", "Tenang", "Tenang", "Panik"])
