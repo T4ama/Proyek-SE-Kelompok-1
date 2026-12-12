@@ -16,11 +16,14 @@ public class PemainDesktop : MonoBehaviour
     [SerializeField] float pengaliRagu = 0.6f;  // ragu-ragu: melambat
 
     CharacterController pengendali;
+    TelemetryExtractor telemetri;
     float sudutAtasBawah;
 
     void Start()
     {
         pengendali = GetComponent<CharacterController>();
+        if (!TryGetComponent(out telemetri))
+            telemetri = gameObject.AddComponent<TelemetryExtractor>();
         Cursor.lockState = CursorLockMode.Locked;
     }
 
@@ -39,10 +42,16 @@ public class PemainDesktop : MonoBehaviour
     void Update()
     {
         if (Input.GetMouseButtonDown(0)) Cursor.lockState = CursorLockMode.Locked;
-        if (Cursor.lockState != CursorLockMode.Locked) return;
+        if (Cursor.lockState != CursorLockMode.Locked)
+        {
+            telemetri.ResetWindow();
+            return;
+        }
 
         // Menoleh kiri-kanan (badan) dan atas-bawah (kepala)
-        transform.Rotate(0f, Input.GetAxis("Mouse X") * kepekaanMouse, 0f);
+        float putaran = Input.GetAxis("Mouse X") * kepekaanMouse;
+        float sudutSebelum = sudutAtasBawah;
+        transform.Rotate(0f, putaran, 0f);
         sudutAtasBawah = Mathf.Clamp(sudutAtasBawah - Input.GetAxis("Mouse Y") * kepekaanMouse, -80f, 80f);
         kepala.localEulerAngles = new Vector3(sudutAtasBawah, 0f, 0f);
 
@@ -54,6 +63,11 @@ public class PemainDesktop : MonoBehaviour
         float laju = kecepatan * PengaliKondisi();
         if (Input.GetKey(KeyCode.LeftShift)) laju *= pengaliLari;
 
+        Vector3 posisiSebelum = transform.position;
         pengendali.SimpleMove(arah * laju);
+
+        // Gunakan sudut kendali sebelum GoyahKamera menambahkan efek di LateUpdate.
+        Vector2 perubahanPandang = new Vector2(putaran, sudutAtasBawah - sudutSebelum);
+        telemetri.RecordFrame(transform.position - posisiSebelum, perubahanPandang);
     }
 }
