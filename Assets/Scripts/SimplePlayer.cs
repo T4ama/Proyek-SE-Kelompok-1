@@ -8,7 +8,6 @@
 //          Esc = lepas kursor, klik kiri = kunci kursor lagi.
 //
 // Event yang dipicu:
-//   - Pintu FireDoor membuka sendiri saat pemain mendekat (trigger di depan pintu).
 //   - Pintu yang dianimasikan lewat Animator: dibuka/ditutup dengan menyetel parameter Bool "Open" pada Animator
 //     di dalam objek pintu (nama animatorBoolName). Dipicu dengan tombol E atau otomatis saat mendekat.
 //   - ExitZone (trigger bertag "Exit") -> pemain dianggap selamat, UnityEvent onReachedExit dipanggil.
@@ -56,6 +55,10 @@ public class SimplePlayer : MonoBehaviour
     [Header("Event")]
     public UnityEvent onReachedExit;
     public UnityEvent onDied;
+
+    // Dipanggil setiap kali pemain menekan tombol ulang (R). SceneLoader memakainya untuk membatalkan
+    // perpindahan scene yang masih menunggu (mis. kembali ke safe room setelah mati atau selamat).
+    public static event System.Action OnAnyRestart;
 
     private CharacterController cc;
     private Camera cam;
@@ -123,7 +126,11 @@ public class SimplePlayer : MonoBehaviour
 
     private void Update()
     {
-        if (RestartPressed()) ResetRun();
+        if (RestartPressed())
+        {
+            ResetRun();
+            if (OnAnyRestart != null) OnAnyRestart();
+        }
         HandleCursor();
 
         if (dead || finished)
@@ -188,14 +195,6 @@ public class SimplePlayer : MonoBehaviour
         RaycastHit hit;
         if (!Physics.Raycast(cam.transform.position, cam.transform.forward, out hit, interactDistance, ~0, QueryTriggerInteraction.Ignore))
             return;
-
-        FireDoor fd = hit.collider.GetComponentInParent<FireDoor>();
-        if (fd != null)
-        {
-            hint = fd.locked ? "Pintu terkunci" : "[E] " + (fd.IsOpen ? "Tutup" : "Buka") + " pintu";
-            if (!fd.locked && InteractPressed()) fd.Toggle();
-            return;
-        }
 
         Transform root = FindRoot(hit.collider.transform, "Pintu");
         if (root == null) return;
@@ -286,7 +285,6 @@ public class SimplePlayer : MonoBehaviour
 
     private void AutoDoor(Collider trigger, bool open)
     {
-        if (trigger.GetComponentInParent<FireDoor>() != null) return;   // FireDoor mengurus dirinya sendiri
         Transform root = FindRoot(trigger.transform, "Pintu");
         if (root == null) return;
 

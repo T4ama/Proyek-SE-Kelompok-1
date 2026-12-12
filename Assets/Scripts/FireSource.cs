@@ -6,12 +6,6 @@
 //   - tiap frame, laju emisi, ukuran, dan kecepatan partikel diskalakan mengikuti intensitas
 //   - cahaya berkedip memakai Perlin noise
 //   - asap naik, lalu menumpuk di bawah plafon (bidang tumbukan CeilingPlane) dan menyebar
-//
-// Dari skrip lain (mis. HazardDirector):
-//   fire.Ignite();  fire.Extinguish(3f);
-//   FireSource.HeatAt(posisiPemain)   -> true bila berada di zona panas (bahaya langsung)
-//   FireSource.SmokeAt(posisiPemain)  -> 0..1 kepekatan asap di titik itu
-//   FireSource.OnAnyIgnited           -> event saat api mana pun mulai menyala (sirine memakainya)
 
 using System;
 using System.Collections.Generic;
