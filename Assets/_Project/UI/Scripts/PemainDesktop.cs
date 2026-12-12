@@ -6,8 +6,8 @@ using UnityEngine;
 public class PemainDesktop : MonoBehaviour
 {
     [SerializeField] Transform kepala;          // tinggi 1.6 m
-    [SerializeField] float kecepatan = 1.4f;    // m/detik, jalan kaki
-    [SerializeField] float pengaliLari = 2f;    // tahan Shift = 2x lebih cepat
+    [SerializeField] float kecepatan = 1.7f;           // m/detik, jalan kaki
+    [SerializeField] float pengaliLari = 2.6f / 1.7f; // lari 2,6 m/s saat Tenang
     [SerializeField] float kepekaanMouse = 2f;
 
     [Header("Pengaruh kondisi")]
@@ -58,6 +58,7 @@ public class PemainDesktop : MonoBehaviour
         // Arah jalan dari WASD
         Vector3 arah = transform.right * Input.GetAxis("Horizontal")
                      + transform.forward * Input.GetAxis("Vertical");
+        if (arah.sqrMagnitude > 1f) arah.Normalize();
 
         // Kecepatan akhir = dasar x lari (Shift) x kondisi
         float laju = kecepatan * PengaliKondisi();

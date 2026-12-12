@@ -8,7 +8,7 @@ public class GerakTubuh : MonoBehaviour
     [SerializeField] float sudutKaki = 30f;       // ayunan kaki maks (derajat)
     [SerializeField] float sudutLengan = 25f;     // ayunan lengan maks (derajat)
     [SerializeField] float panjangLangkah = 1.4f; // meter per satu siklus kiri-kanan
-    [SerializeField] float lajuJalan = 1.4f;      // samakan dengan Kecepatan di PemainDesktop
+    [SerializeField] float lajuJalan = 1.7f;      // samakan dengan Kecepatan di PemainDesktop
 
     Quaternion awKakiKi, awKakiKa, awLenganKi, awLenganKa;  // pose berdiri
     float fase;   // posisi dalam siklus ayunan
