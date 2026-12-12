@@ -123110,8 +123110,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: cedb5386dad4d4440ac8be5af7749eba, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::SimplePlayer
-  walkSpeed: 3.5
-  sprintSpeed: 6
+  walkSpeed: 1.7
+  sprintSpeed: 2.6
   gravity: -20
   lookSensitivity: 2
   eyeHeight: 1.6

@@ -28,8 +28,8 @@ using UnityEngine.InputSystem;
 public class SimplePlayer : MonoBehaviour
 {
     [Header("Gerak")]
-    public float walkSpeed = 3.5f;
-    public float sprintSpeed = 6f;
+    public float walkSpeed = 1.7f;
+    public float sprintSpeed = 2.6f;
     public float gravity = -20f;
     public float lookSensitivity = 2f;
     public float eyeHeight = 1.6f;
