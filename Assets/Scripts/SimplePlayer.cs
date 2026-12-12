@@ -58,6 +58,7 @@ public class SimplePlayer : MonoBehaviour
     public UnityEvent onDied;
 
     private CharacterController cc;
+    private TelemetryExtractor telemetry;
     private Camera cam;
     private float pitch;
     private float verticalVelocity;
@@ -80,6 +81,7 @@ public class SimplePlayer : MonoBehaviour
     private void Awake()
     {
         cc = GetComponent<CharacterController>();
+        telemetry = GetComponent<TelemetryExtractor>();
         cc.height = 1.8f;
         cc.radius = 0.3f;
         cc.center = new Vector3(0f, 0.9f, 0f);
@@ -132,8 +134,10 @@ public class SimplePlayer : MonoBehaviour
             return;
         }
 
-        if (cursorLocked) Look();
+        Vector2 lookDelta = cursorLocked ? Look() : Vector2.zero;
+        Vector3 beforeMove = transform.position;
         Move();
+        if (telemetry != null) telemetry.RecordFrame(transform.position - beforeMove, lookDelta);
         Interact();
         Hazard();
     }
@@ -141,12 +145,15 @@ public class SimplePlayer : MonoBehaviour
     // ---------------------------------------------------------------
     //  Gerak
     // ---------------------------------------------------------------
-    private void Look()
+    private Vector2 Look()
     {
         Vector2 d = ReadLook() * lookSensitivity;
+        float previousPitch = pitch;
         transform.Rotate(0f, d.x, 0f);
         pitch = Mathf.Clamp(pitch - d.y, -85f, 85f);
         cam.transform.localRotation = Quaternion.Euler(pitch, 0f, 0f);
+        // Ambil sudut kendali setelah pembatasan pitch, sebelum efek goyangan kamera.
+        return new Vector2(d.x, pitch - previousPitch);
     }
 
     private void Move()
@@ -164,6 +171,7 @@ public class SimplePlayer : MonoBehaviour
 
     private void ResetRun()
     {
+        if (telemetry != null) telemetry.ResetWindow();
         cc.enabled = false;
         transform.position = spawnPos;
         transform.rotation = Quaternion.Euler(0f, spawnYaw, 0f);
