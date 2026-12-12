@@ -1,14 +1,6 @@
 using UnityEngine;
 using UnityEditor;
 
-// =====================================================================
-// BuatKarakter  (Editor script, hanya jalan di Unity Editor)
-// Merakit Tubuh_Pemain: badan, 2 lengan, 2 kaki (tanpa kepala, karena
-// kepala pemain = kamera). Tinggi total 1.7 m (1 unit = 1 meter).
-// Lengan & kaki digantung pada "Sendi" di bahu/pinggul
-// = PIVOT YANG DIPINDAH (pedoman 4.1), supaya berayun dari pangkalnya.
-// Cara pakai: menu atas  Proyek SE > Buat Tubuh Pemain
-// =====================================================================
 public static class BuatKarakter
 {
     const string FolderMaterial = "Assets/_Project/Karakter/Materials";
