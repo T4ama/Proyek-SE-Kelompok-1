@@ -8,10 +8,24 @@ from threading import Thread
 from time import sleep
 import unittest
 
-from server import decode_features
+from sklearn.tree import DecisionTreeClassifier
+
+from server import decode_features, make_predictor
 
 
 class UdpServerTests(unittest.TestCase):
+    def test_predictor_returns_winning_class_and_probability(self):
+        features = (1.7, 70, 0, 0)
+        model = DecisionTreeClassifier().fit([features] * 4, [0, 1, 1, 2])
+        predict = make_predictor(model)
+        self.assertEqual(predict(features), (1, 0.5))
+
+    def test_incompatible_model_is_rejected_before_listening(self):
+        for width, labels in [(3, [0, 1, 2]), (4, [0, 1, 3])]:
+            model = DecisionTreeClassifier().fit([[0] * width] * 3, labels)
+            with self.subTest(width=width, labels=labels), self.assertRaises(ValueError):
+                make_predictor(model)
+
     def test_decode_features_rejects_invalid_packets(self):
         for packet in (
             b"not JSON",
@@ -20,6 +34,7 @@ class UdpServerTests(unittest.TestCase):
             b'{"features": [-1, 2, 3, 4]}',
             b'{"features": [NaN, 2, 3, 4]}',
             b'{"features": [1, Infinity, 3, 4]}',
+            b'{"features": [1e100, 0, 0, 0]}',
             b'{"features": [1, 2, 3.5, 4]}',
             b'{"features": [1, 2, 3, 4]}'.ljust(4097),
         ):

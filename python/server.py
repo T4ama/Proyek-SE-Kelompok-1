@@ -10,6 +10,21 @@ from hysteresis import HysteresisFilter, LABEL_TO_STATE
 HOST = "127.0.0.1"
 MAX_PACKET_SIZE = 4096
 MAX_WINDOW_GAP = 0.9
+MAX_FLOAT32 = 3.4028234663852886e38  # Batas masukan pohon keputusan scikit-learn.
+
+
+def make_predictor(model):
+    if (getattr(model, "n_features_in_", None) != 4
+            or set(getattr(model, "classes_", ())) != set(LABEL_TO_STATE)
+            or not callable(getattr(model, "predict_proba", None))):
+        raise ValueError("Model harus mendukung predict_proba dengan 4 fitur dan kelas 0, 1, 2.")
+
+    def predict(features):
+        probabilities = model.predict_proba([features])[0]
+        best = probabilities.argmax()
+        return int(model.classes_[best]), float(probabilities[best])
+
+    return predict
 
 
 def decode_features(packet: bytes) -> tuple[float, float, int, int]:
@@ -21,9 +36,9 @@ def decode_features(packet: bytes) -> tuple[float, float, int, int]:
         features = payload.get("features") if isinstance(payload, dict) else None
         if not isinstance(features, list) or len(features) != 4:
             raise ValueError("Paket harus memuat empat fitur.")
-        if any(type(value) not in (int, float) or not isfinite(value) or value < 0
+        if any(type(value) not in (int, float) or not isfinite(value) or not 0 <= value <= MAX_FLOAT32
                for value in features):
-            raise ValueError("Fitur harus berupa angka nonnegatif dan berhingga.")
+            raise ValueError("Fitur harus berupa angka nonnegatif dalam rentang float32.")
     except (OverflowError, RecursionError) as error:
         raise ValueError("Paket telemetri di luar batas.") from error
 
@@ -85,3 +100,16 @@ def run_server(
             except ConnectionResetError:
                 hysteresis.interrupt()
                 last_window_at = None
+
+
+if __name__ == "__main__":
+    import joblib
+    from train import DEFAULT_MODEL
+
+    try:
+        model = joblib.load(DEFAULT_MODEL)
+        run_server(make_predictor(model))
+    except (OSError, ValueError, EOFError) as error:
+        raise SystemExit(f"Server AI gagal dijalankan. {error}") from error
+    except KeyboardInterrupt:
+        pass
