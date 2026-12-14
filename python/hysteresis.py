@@ -1,3 +1,6 @@
+from dataclasses import dataclass
+
+
 LABEL_TO_STATE = {
     0: "Tenang",
     1: "Ragu-Ragu",
@@ -5,8 +8,25 @@ LABEL_TO_STATE = {
 }
 
 
+@dataclass(frozen=True)
+class HysteresisConfig:
+    hesitation_speed: float = 2.2
+    hesitation_omega: float = 45.0
+    hesitation_turns: int = 2
+    hesitation_confidence: float = 0.80
+    hesitation_windows: int = 3
+    panic_turns: int = 3
+
+
+ORIGINAL_CONFIG = HysteresisConfig(
+    hesitation_speed=0.65, hesitation_omega=55.0, hesitation_turns=2,
+    hesitation_confidence=0.85, hesitation_windows=3, panic_turns=3,
+)
+
+
 class HysteresisFilter:
-    def __init__(self, initial_label: int = 0) -> None:
+    def __init__(self, initial_label: int = 0, config: HysteresisConfig = HysteresisConfig()) -> None:
+        self.config = config
         self._official_label = initial_label
         self.interrupt()
 
@@ -23,7 +43,7 @@ class HysteresisFilter:
         v: float | None = None, #kecepatan horizontal
         omega: float | None = None, #laju perubahan sudut pandang
         c_count: int = 0, #jumlah benturan
-        r_count: int = 0, #jumlah pembalikan arah gerak
+        r_count: int = 0, #jumlah putar balik pandangan horizontal
     ) -> str:
         if (
             self._official_label == 2
@@ -41,10 +61,12 @@ class HysteresisFilter:
         required_windows = 3
         qualifies = predicted_label == 0 and confidence >= 0.80
         if predicted_label == 1:
-            qualifies = confidence >= 0.85 and (
-                (v is not None and v < 0.65 and omega is not None and omega >= 55.0)
+            required_windows = self.config.hesitation_windows
+            qualifies = confidence >= self.config.hesitation_confidence and (
+                (v is not None and v < self.config.hesitation_speed
+                 and omega is not None and omega >= self.config.hesitation_omega)
                 or c_count >= 2
-                or r_count >= 2
+                or r_count >= self.config.hesitation_turns
             )
         elif predicted_label == 2:
             required_windows = 4
@@ -52,7 +74,7 @@ class HysteresisFilter:
                 v is not None and v >= 2.2,
                 omega is not None and omega >= 120.0,
                 c_count >= 2,
-                r_count >= 3,
+                r_count >= self.config.panic_turns,
             )
             qualifies = confidence >= 0.90 and sum(panic_indicators) >= 2
 

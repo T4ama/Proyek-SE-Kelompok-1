@@ -30,19 +30,19 @@ class HysteresisFilterTests(unittest.TestCase):
         self.assertEqual(filter_.update(predicted_label=2, confidence=0.95), "Tenang")
 
     def test_hesitation_becomes_official_after_three_windows_for_each_indicator(self):
-        for features in ({"v": 0.64, "omega": 55.0}, {"c_count": 2}, {"r_count": 2}):
+        for features in ({"v": 1.7, "omega": 45.0}, {"c_count": 2}, {"r_count": 2}):
             with self.subTest(features=features):
                 filter_ = HysteresisFilter()
 
-                results = [filter_.update(1, 0.85, **features) for _ in range(3)]
+                results = [filter_.update(1, 0.80, **features) for _ in range(3)]
 
                 self.assertEqual(results, ["Tenang", "Tenang", "Ragu-Ragu"])
 
     def test_nonqualifying_window_restarts_hesitation_count(self):
         for confidence, features in (
-            (0.84, {"c_count": 2}),
-            (0.85, {"v": 0.65, "omega": 55.0}),
-            (0.85, {"v": 0.64, "omega": 54.9}),
+            (0.79, {"c_count": 2}),
+            (0.85, {"v": 2.2, "omega": 55.0}),
+            (0.85, {"v": 1.7, "omega": 44.9}),
             (0.85, {"omega": 55.0}),
             (0.85, {"c_count": 1, "r_count": 1}),
         ):
