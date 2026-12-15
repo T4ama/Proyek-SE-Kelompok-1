@@ -1,14 +1,5 @@
 using UnityEngine;
 
-// =====================================================================
-// PengecekSasaran
-// Tujuan : membuktikan setiap tombol terlihat >= 2 derajat dari mata
-//          pemain (pedoman 4.4: "sasaran >= 2°").
-// Cara   : ukur sisi terkecil tombol (meter) dan jaraknya ke kepala,
-//          lalu hitung sudut pandangnya (visual angle).
-// Rumus  : sudut = 2 * atan( ukuran / (2 * jarak) )
-// Hasil  : ditulis di Console sebagai LOLOS / GAGAL.
-// =====================================================================
 public class PengecekSasaran : MonoBehaviour
 {
     // Mata pemain (objek Kepala, tinggi 1.6 m)
