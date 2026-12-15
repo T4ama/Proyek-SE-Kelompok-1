@@ -21,9 +21,11 @@ public class KondisiPemain : MonoBehaviour
 
     public Kondisi Sekarang { get; private set; }
     public event Action<Kondisi> OnKondisiBerubah;
+    private UdpTelemetryClient klienAI;
 
     void Start()
     {
+        klienAI = GetComponent<UdpTelemetryClient>();
         // Atur stres awal sesuai kondisi awal yang dipilih
         if (kondisiAwal == Kondisi.Panik) stres = batasPanik;
         else if (kondisiAwal == Kondisi.RaguRagu) stres = batasRagu;
@@ -45,12 +47,19 @@ public class KondisiPemain : MonoBehaviour
         Perbarui(false);
     }
 
-    // Tentukan kondisi dari nilai stres, kabari script lain kalau berubah
+    // State menjadi null saat koneksi putus. Stres lokal tetap dihitung sebagai cadangan.
     void Perbarui(bool paksa)
     {
-        Kondisi baru = stres >= batasPanik ? Kondisi.Panik
-                     : stres >= batasRagu ? Kondisi.RaguRagu
-                     : Kondisi.Tenang;
+        string statusAI = klienAI != null ? klienAI.State : null;
+        Kondisi baru = statusAI switch
+        {
+            "Tenang" => Kondisi.Tenang,
+            "Ragu-Ragu" => Kondisi.RaguRagu,
+            "Panik" => Kondisi.Panik,
+            _ when stres >= batasPanik => Kondisi.Panik,
+            _ when stres >= batasRagu => Kondisi.RaguRagu,
+            _ => Kondisi.Tenang
+        };
         if (paksa || baru != Sekarang)
         {
             Sekarang = baru;
