@@ -319,7 +319,10 @@ public class PemainDesktop : MonoBehaviour
         if (animPintu.Count == 0) return;
 
         bool terbuka = animPintu[0].GetBool(namaBoolPintu);
-        petunjuk = "[E] " + (terbuka ? "Tutup" : "Buka") + " pintu";
+        if (gameObject.scene.name == "Safepoint" && akar.GetComponentInParent<SceneDoor>() != null)
+            petunjuk = terbuka ? "" : "Tekan E untuk memulai simulasi";
+        else if (DiSimulasi)
+            petunjuk = "[E] " + (terbuka ? "Tutup" : "Buka") + " pintu";
 
         if (TekanInteraksi())
             AturPintu(!terbuka);
@@ -469,7 +472,17 @@ public class PemainDesktop : MonoBehaviour
 
     void OnGUI()
     {
-        if (!DiSimulasi || (!tampilkanPetunjuk && !tampilkanHud)) return;
+        if (!DiSimulasi)
+        {
+            if (tampilkanPetunjuk && petunjuk.Length > 0 && !SceneTransition.IsBusy)
+            {
+                if (gaya == null)
+                    gaya = new GUIStyle(GUI.skin.box) { fontSize = 18, alignment = TextAnchor.MiddleCenter };
+                GUI.Box(new Rect(Screen.width / 2f - 160f, Screen.height / 2f + 20f, 320f, 42f), petunjuk, gaya);
+            }
+            return;
+        }
+        if (!tampilkanPetunjuk && !tampilkanHud) return;
 
         if (gaya == null)
         {
