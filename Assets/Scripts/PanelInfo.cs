@@ -1,32 +1,55 @@
 using UnityEngine;
 using TMPro;
 
-// Mengganti petunjuk di panel sesuai kondisi pemain.
+// Canvas dunia mengikuti badan pemain, terpisah dari rotasi kepala dan HUD.
 public class PanelInfo : MonoBehaviour
 {
-    [SerializeField] KondisiPemain kondisi;   // seret objek Pemain
-    [SerializeField] TMP_Text teks;           // seret Teks_Info
+    [SerializeField] KondisiPemain kondisi;
+    [SerializeField] TMP_Text teks;
 
+    PemainDesktop pemain;
+    Canvas panel;
     KondisiPemain.Kondisi terakhir;
-    bool sudahDiisi;
 
-    void Update()
+    void Start()
     {
-        if (sudahDiisi && kondisi.Sekarang == terakhir) return;  // tidak berubah, lewati
-        terakhir = kondisi.Sekarang;
-        sudahDiisi = true;
+        pemain = GetComponentInParent<PemainDesktop>();
+        var wadah = new GameObject("Solusi_BodyLocked", typeof(RectTransform), typeof(Canvas));
+        panel = wadah.GetComponent<Canvas>();
+        panel.renderMode = RenderMode.WorldSpace;
+        panel.enabled = false;
+        var bidang = (RectTransform)wadah.transform;
+        bidang.SetParent(pemain.transform, false);
+        bidang.sizeDelta = new Vector2(900f, 180f);
+        transform.SetParent(bidang, false);
+        var kotak = (RectTransform)transform;
+        kotak.anchorMin = Vector2.zero;
+        kotak.anchorMax = Vector2.one;
+        kotak.offsetMin = kotak.offsetMax = Vector2.zero;
+    }
 
-        switch (terakhir)
+    void LateUpdate()
+    {
+        var sekarang = kondisi.Sekarang;
+        panel.enabled = !pemain.Mati && !pemain.Selesai && sekarang != KondisiPemain.Kondisi.Tenang;
+        if (!panel.enabled) return;
+
+        if (terakhir != sekarang)
         {
-            case KondisiPemain.Kondisi.Panik:
-                teks.text = "Berhenti sejenak! Tutup hidung, merunduk di bawah asap, jangan pakai lift.";
-                break;
-            case KondisiPemain.Kondisi.RaguRagu:
-                teks.text = "Tarik napas. Cari tanda EXIT terdekat dan ikuti jalurnya.";
-                break;
-            default:  // Tenang
-                teks.text = "Ikuti tanda EXIT. Berjalan cepat, jangan berlari.";
-                break;
+            terakhir = sekarang;
+            teks.text = sekarang == KondisiPemain.Kondisi.Panik
+                ? "Berhenti sejenak! Tutup hidung, merunduk di bawah asap, jangan pakai lift."
+                : "Tarik napas. Cari tanda EXIT terdekat dan ikuti jalurnya.";
         }
+
+        // Dekat dinding, geser panel mendekat sambil menjaga ukuran sudutnya.
+        Transform badan = pemain.transform;
+        float jarak = 1.45f;
+        if (Physics.Raycast(badan.position + Vector3.up * 1.6f, badan.forward - badan.up * 0.25f,
+            out var hit, 1.55f, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore))
+            jarak = Mathf.Clamp(hit.distance * 0.9f, 0.34f, jarak);
+
+        panel.transform.localPosition = new Vector3(0f, 1.6f - jarak * 0.25f, jarak);
+        panel.transform.localScale = Vector3.one * (jarak * 0.0008f);
     }
 }

@@ -1,7 +1,6 @@
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.Events;
-using UnityEngine.SceneManagement;
 
 #if ENABLE_INPUT_SYSTEM && !ENABLE_LEGACY_INPUT_MANAGER
 using UnityEngine.InputSystem;
@@ -67,10 +66,13 @@ public class PemainDesktop : MonoBehaviour
     // Dipanggil setiap kali pemain menekan tombol ulang (R).
     public static event System.Action OnAnyRestart;
 
-    // Untuk dibaca panel UI lain (PanelStatus dan sejenisnya).
+    // Untuk dibaca panel UI lain (PanelKondisi).
     public float Nyawa { get { return nyawa; } }
     public float NyawaMaks { get { return nyawaMaks; } }
-    public float WaktuBerjalan { get { return selesai ? waktuSelesai : Time.time - waktuMulai; } }
+    public float WaktuBerjalan => waktu.Berjalan;
+    public float SisaWaktu => waktu.SisaWaktu;
+    public bool TerkenaPanas { get; private set; }
+    public bool DiSimulasi => gameObject.scene.name == "Simulation Room";
     public bool Mati { get { return mati; } }
     public bool Selesai { get { return selesai; } }
 
@@ -80,8 +82,10 @@ public class PemainDesktop : MonoBehaviour
     float lajuSekarang;
     float nyawa;
     float asap;
-    float waktuMulai;
-    float waktuSelesai;
+    [SerializeField] WaktuPermainan waktu = new WaktuPermainan();
+    bool waktuHabis;
+    bool memuatUlang;
+    SceneLoader kembali;
     bool selesai;
     bool mati;
     string petunjuk = "";
@@ -126,9 +130,7 @@ public class PemainDesktop : MonoBehaviour
 
         if (pindahKeStartPoint)
         {
-            string namaScene = SceneManager.GetActiveScene().name;
-
-            if (namaScene == "Simulation Room")
+            if (DiSimulasi)
             {
                 GameObject parentSpawn = GameObject.Find("RandomSpawnPoints");
 
@@ -180,12 +182,22 @@ public class PemainDesktop : MonoBehaviour
 
     void Update()
     {
+        if (memuatUlang) return;
         if (TekanUlang())
         {
+            if (DiSimulasi)
+            {
+                // Muat ulang juga pintu, api, objek fisika dan pemilihan spawn.
+                UlangiSimulasi();
+                return;
+            }
             UlangiDariAwal();
             if (OnAnyRestart != null) OnAnyRestart();
             if (kondisi != null) kondisi.ResetKondisi();
         }
+
+        if (!mati && !selesai && DiSimulasi && SisaWaktu <= 0f)
+            Gagal(true);
 
         if (TekanEsc()) Cursor.lockState = CursorLockMode.None;
         else if (TekanKlik()) Cursor.lockState = CursorLockMode.Locked;
@@ -239,6 +251,12 @@ public class PemainDesktop : MonoBehaviour
     //  ULANG DARI AWAL
     // ---------------------------------------------------------------
 
+    void UlangiSimulasi()
+    {
+        memuatUlang = SceneTransition.Go(gameObject.scene.name);
+        if (memuatUlang) OnAnyRestart?.Invoke();
+    }
+
     void UlangiDariAwal()
     {
         if (telemetri != null) telemetri.ResetWindow();
@@ -254,7 +272,9 @@ public class PemainDesktop : MonoBehaviour
         asap = 0f;
         mati = false;
         selesai = false;
-        waktuMulai = Time.time;
+        waktuHabis = false;
+        TerkenaPanas = false;
+        waktu.Ulang();
     }
 
     // ---------------------------------------------------------------
@@ -363,13 +383,14 @@ public class PemainDesktop : MonoBehaviour
 
     void OnTriggerEnter(Collider lain)
     {
-        if (mati || selesai) return;
+        if (mati || selesai || memuatUlang) return;
 
         if (lain.tag == "Exit")
         {
             selesai = true;
-            waktuSelesai = Time.time - waktuMulai;
-            Debug.Log("[PemainDesktop] Berhasil keluar dalam " + waktuSelesai.ToString("0.0") +
+            waktu.Hentikan();
+            TerkenaPanas = false;
+            Debug.Log("[PemainDesktop] Berhasil keluar dalam " + WaktuBerjalan.ToString("0.0") +
                       " detik, nyawa " + Mathf.CeilToInt(nyawa));
             if (saatSampaiKeluar != null) saatSampaiKeluar.Invoke();
             return;
@@ -400,7 +421,8 @@ public class PemainDesktop : MonoBehaviour
 
     void BahayaApi()
     {
-        if (!terkenaDamageApi)
+        TerkenaPanas = false;
+        if (selesai || !terkenaDamageApi)
         {
             asap = 0f;
             return;
@@ -409,7 +431,8 @@ public class PemainDesktop : MonoBehaviour
         asap = FireSource.SmokeAt(transform.position + Vector3.up * 1.2f);
 
         float dps = 0f;
-        if (FireSource.HeatAt(transform.position)) dps += damagePanasPerDetik;
+        TerkenaPanas = FireSource.HeatAt(transform.position);
+        if (TerkenaPanas) dps += damagePanasPerDetik;
         if (asap > batasAsap) dps += damageAsapPerDetik * asap;
         if (dps <= 0f) return;
 
@@ -417,10 +440,26 @@ public class PemainDesktop : MonoBehaviour
         if (nyawa <= 0f)
         {
             nyawa = 0f;
-            mati = true;
-            Debug.Log("[PemainDesktop] Tidak selamat setelah " +
-                      (Time.time - waktuMulai).ToString("0.0") + " detik.");
-            if (saatMati != null) saatMati.Invoke();
+            Gagal(false);
+        }
+    }
+
+    void Gagal(bool kehabisanWaktu)
+    {
+        waktu.Hentikan();
+        waktuHabis = kehabisanWaktu;
+        TerkenaPanas = false;
+        mati = true;
+        saatMati?.Invoke();
+        // Ambil jeda dari pemuat Safepoint yang terhubung di Inspector.
+        if (DiSimulasi && saatMati != null)
+        {
+            for (int i = 0; i < saatMati.GetPersistentEventCount(); i++)
+                if (saatMati.GetPersistentTarget(i) is SceneLoader loader && loader.SisaJeda > 0f)
+                {
+                    kembali = loader;
+                    break;
+                }
         }
     }
 
@@ -430,7 +469,7 @@ public class PemainDesktop : MonoBehaviour
 
     void OnGUI()
     {
-        if (!tampilkanPetunjuk && !tampilkanHud) return;
+        if (!DiSimulasi || (!tampilkanPetunjuk && !tampilkanHud)) return;
 
         if (gaya == null)
         {
@@ -457,10 +496,15 @@ public class PemainDesktop : MonoBehaviour
                 GUI.Label(new Rect(w / 2f - 90f, h / 2f + 20f, 300f, 30f), petunjuk, gaya);
 
             if (selesai)
-                Spanduk("SELAMAT! Anda keluar dalam " + waktuSelesai.ToString("0.0") +
+                Spanduk("SELAMAT! Anda keluar dalam " + WaktuBerjalan.ToString("0.0") +
                         " detik. Tekan R untuk mengulang.", w, h);
             else if (mati)
-                Spanduk("Anda tidak selamat. Tekan R untuk mengulang.", w, h);
+            {
+                string pesan = waktuHabis ? "Waktu habis." : "Anda tidak selamat.";
+                if (kembali != null && kembali.SisaJeda > 0f)
+                    pesan += $" Kembali ke Safepoint dalam {Mathf.CeilToInt(kembali.SisaJeda)} detik.";
+                Spanduk(pesan + " Tekan R untuk mengulang.", w, h);
+            }
         }
 
         if (tampilkanHud)
@@ -493,7 +537,8 @@ public class PemainDesktop : MonoBehaviour
 
         GUIStyle tengah = new GUIStyle(gaya);
         tengah.alignment = TextAnchor.MiddleCenter;
-        tengah.fontSize = 24;
+        tengah.fontSize = Mathf.Clamp(Mathf.FloorToInt(w / 45f), 14, 24);
+        tengah.wordWrap = true;
         GUI.Label(new Rect(0f, h / 2f - 40f, w, 80f), teks, tengah);
     }
 

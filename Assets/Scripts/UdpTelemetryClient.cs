@@ -19,9 +19,22 @@ public sealed class UdpTelemetryClient : MonoBehaviour
     public float Confidence => IsConnected ? session.Confidence : 0f;
     public event Action<string, string, float> OnStateReceived;
 
+    private float cobaLagi;
+
     private void OnEnable()
     {
+        if (gameObject.scene.name == "Safepoint")
+        {
+            enabled = false;
+            return;
+        }
         telemetry = GetComponent<TelemetryExtractor>();
+        cobaLagi = 0f;
+    }
+
+    // Tunggu scene lama melepas port sebelum membuka sesi simulasi baru.
+    private void BukaSesi()
+    {
         session = new TelemetryUdpSession();
         try
         {
@@ -31,8 +44,11 @@ public sealed class UdpTelemetryClient : MonoBehaviour
         }
         catch (SocketException error)
         {
-            Debug.LogWarning($"[AI] Gagal membuka UDP lokal 5006: {error.Message}", this);
-            enabled = false;
+            session.Dispose();
+            session = null;
+            if (cobaLagi == 0f)
+                Debug.LogWarning($"[AI] UDP 5006 belum tersedia, mencoba kembali. {error.Message}", this);
+            cobaLagi = Time.unscaledTime + 1f;
         }
     }
 
@@ -44,6 +60,11 @@ public sealed class UdpTelemetryClient : MonoBehaviour
 
     private void Update()
     {
+        if (session == null)
+        {
+            if (Time.unscaledTime >= cobaLagi) BukaSesi();
+            return;
+        }
         if (!session.TryReceive(Time.unscaledTime)) return;
 #if UNITY_EDITOR
         Debug.Log($"[AI UDP] state={State} | predicted_state={PredictedState} | confidence={Confidence:P2}", this);

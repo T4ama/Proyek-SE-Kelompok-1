@@ -2,7 +2,7 @@ using UnityEngine;
 using UnityEngine.UI;
 using TMPro;
 
-public class PanelStatus : MonoBehaviour
+public class PanelKondisi : MonoBehaviour
 {
     [Header("HP")]
     [SerializeField] Image isiBar;      // Bar_Fill
@@ -17,22 +17,64 @@ public class PanelStatus : MonoBehaviour
     [SerializeField] Color warnaWaktuNormal = Color.white;
     [SerializeField] Color warnaWaktuMerah = new Color(0.91f, 0.30f, 0.24f);
 
-    public void SetHP(float sekarang, float maks)
+    PemainDesktop pemain;
+    UdpTelemetryClient python;
+    KondisiPemain kondisi;
+    int detikTerakhir = -1;
+    float hpTerakhir = -1f;
+
+    void Awake()
+    {
+        pemain = GetComponentInParent<PemainDesktop>();
+        python = pemain.GetComponent<UdpTelemetryClient>();
+        kondisi = pemain.GetComponent<KondisiPemain>();
+    }
+
+    void LateUpdate()
+    {
+        if (hpTerakhir != pemain.Nyawa)
+        {
+            hpTerakhir = pemain.Nyawa;
+            SetHP(hpTerakhir, pemain.NyawaMaks);
+        }
+
+        int detik = Mathf.CeilToInt(pemain.SisaWaktu);
+        if (detik != detikTerakhir)
+        {
+            detikTerakhir = detik;
+            SetWaktu(detik);
+        }
+    }
+
+    void OnGUI()
+    {
+        if (python != null && python.IsConnected)
+        {
+            PerformanceMonitor.GambarPanel(false, 18, $"Kondisi: {python.State}",
+                $"Prediksi: {python.PredictedState}", $"Keyakinan: {python.Confidence * 100f:0.0}%");
+        }
+        else
+        {
+            string lokal = kondisi.Sekarang == KondisiPemain.Kondisi.RaguRagu
+                ? "Ragu-ragu" : kondisi.Sekarang.ToString();
+            PerformanceMonitor.GambarPanel(false, 18, $"Kondisi lokal: {lokal}",
+                "Menunggu data Python", "Keyakinan: --");
+        }
+    }
+
+    void SetHP(float sekarang, float maks)
     {
         float rasio = maks > 0f ? Mathf.Clamp01(sekarang / maks) : 0f;
-        isiBar.fillAmount = rasio;
-        teksHP.text = $"Health: {Mathf.CeilToInt(sekarang)}";
+        isiBar.rectTransform.anchorMax = new Vector2(rasio, 1f);
+        teksHP.text = $"HP  {Mathf.CeilToInt(sekarang)} / {Mathf.CeilToInt(maks)}";
         isiBar.color = rasio > 0.5f
             ? Color.Lerp(warnaWaspada, warnaAman, (rasio - 0.5f) / 0.5f)
             : Color.Lerp(warnaBahaya, warnaWaspada, rasio / 0.5f);
     }
 
-    public void SetWaktu(float detik)
+    void SetWaktu(int detik)
     {
-        detik = Mathf.Max(0f, detik);
-        int m = Mathf.FloorToInt(detik / 60f);
-        int s = Mathf.FloorToInt(detik % 60f);
-        teksWaktu.text = $"TIME {m:00}:{s:00}";
+        teksWaktu.text = $"Waktu  {detik / 60:00}:{detik % 60:00}";
         teksWaktu.color = detik <= batasMerah ? warnaWaktuMerah : warnaWaktuNormal;
     }
 }

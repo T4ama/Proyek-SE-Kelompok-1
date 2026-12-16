@@ -15,6 +15,8 @@ public class SceneLoader : MonoBehaviour
     public float delay = 0f;
 
     private Coroutine routine;
+    private float waktuPindah;
+    public float SisaJeda => routine == null ? 0f : Mathf.Max(0f, waktuPindah - Time.time);
 
     private void OnEnable()
     {
@@ -38,6 +40,7 @@ public class SceneLoader : MonoBehaviour
     public void LoadScene(string name)
     {
         if (routine != null) return;
+        waktuPindah = Time.time + delay;
         routine = StartCoroutine(Run(name));
     }
 

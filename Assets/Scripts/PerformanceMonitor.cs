@@ -18,10 +18,15 @@ public class PerformanceMonitor : MonoBehaviour
 
     private float deltaTime;
     private ProfilerRecorder trianglesRecorder;
-    private GUIStyle labelStyle;
+    private static GUIStyle labelStyle;
 
     private void OnEnable()
     {
+        if (gameObject.scene.name != "Simulation Room")
+        {
+            enabled = false;
+            return;
+        }
         trianglesRecorder = ProfilerRecorder.StartNew(ProfilerCategory.Render, "Triangles Count");
     }
 
@@ -49,20 +54,26 @@ public class PerformanceMonitor : MonoBehaviour
         if (!showMonitor)
             return;
 
+        float frameTimeMs = deltaTime * 1000f;
+        long triangles = trianglesRecorder.Valid ? trianglesRecorder.LastValue : 0;
+        GambarPanel(true, fontSize, $"Waktu Bingkai: {frameTimeMs:0.00} ms",
+            $"Segitiga: {triangles:N0} / {triangleBudget:N0}", $"Tekan {toggleKey} untuk tampil/sembunyi");
+    }
+
+    public static void GambarPanel(bool kanan, int ukuran, string atas, string tengah, string bawah)
+    {
         if (labelStyle == null)
         {
             labelStyle = new GUIStyle(GUI.skin.label);
             labelStyle.normal.textColor = Color.white;
         }
-        labelStyle.fontSize = fontSize;
 
-        float frameTimeMs = deltaTime * 1000f;
-        long triangles = trianglesRecorder.Valid ? trianglesRecorder.LastValue : 0;
-
-        float x = Screen.width - 320f;
-        GUI.Box(new Rect(x, 10, 310, 95), "");
-        GUI.Label(new Rect(x + 10, 18, 290, 25), $"Waktu Bingkai: {frameTimeMs:0.00} ms", labelStyle);
-        GUI.Label(new Rect(x + 10, 43, 290, 25), $"Segitiga: {triangles:N0} / {triangleBudget:N0}", labelStyle);
-        GUI.Label(new Rect(x + 10, 68, 290, 25), $"Tekan {toggleKey} untuk tampil/sembunyi", labelStyle);
+        float skala = Mathf.Min(1f, Screen.width / 650f);
+        labelStyle.fontSize = Mathf.RoundToInt(ukuran * skala);
+        float x = kanan ? Screen.width - 320f * skala : 10f * skala;
+        GUI.Box(new Rect(x, 10f, 310f * skala, 95f * skala), "");
+        GUI.Label(new Rect(x + 10f * skala, 10f + 8f * skala, 290f * skala, 25f * skala), atas, labelStyle);
+        GUI.Label(new Rect(x + 10f * skala, 10f + 33f * skala, 290f * skala, 25f * skala), tengah, labelStyle);
+        GUI.Label(new Rect(x + 10f * skala, 10f + 58f * skala, 290f * skala, 25f * skala), bawah, labelStyle);
     }
 }
