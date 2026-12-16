@@ -8,7 +8,7 @@ using UnityEngine;
 
 [DisallowMultipleComponent]
 [RequireComponent(typeof(TelemetryExtractor))]
-public sealed class UdpTelemetryClient : MonoBehaviour, IClassification
+public sealed class UdpTelemetryClient : MonoBehaviour
 {
     private TelemetryExtractor telemetry;
     private TelemetryUdpSession session;
@@ -23,11 +23,16 @@ public sealed class UdpTelemetryClient : MonoBehaviour, IClassification
 
     private void OnEnable()
     {
+        if (gameObject.scene.name == "Safepoint")
+        {
+            enabled = false;
+            return;
+        }
         telemetry = GetComponent<TelemetryExtractor>();
         cobaLagi = 0f;
     }
 
-    // Buka setelah siklus aktivasi agar port sesi sebelumnya sempat dilepas.
+    // Tunggu scene lama melepas port sebelum membuka sesi simulasi baru.
     private void BukaSesi()
     {
         session = new TelemetryUdpSession();
@@ -35,6 +40,7 @@ public sealed class UdpTelemetryClient : MonoBehaviour, IClassification
         {
             session.Open();
             telemetry.OnWindowSampled += Send;
+            PemainDesktop.OnAnyRestart += session.BeginRun;
         }
         catch (SocketException error)
         {
@@ -69,6 +75,7 @@ public sealed class UdpTelemetryClient : MonoBehaviour, IClassification
     private void OnDisable()
     {
         if (telemetry != null) telemetry.OnWindowSampled -= Send;
+        if (session != null) PemainDesktop.OnAnyRestart -= session.BeginRun;
         session?.Dispose();
         session = null;
     }
@@ -129,7 +136,7 @@ public sealed class TelemetryUdpSession : IDisposable
         }
     }
 
-    private static bool Known(string value) => value is "Tenang" or "Ragu-Ragu" or "Panik";
+    private static bool Known(string label) => label is "Tenang" or "Ragu-Ragu" or "Panik";
 
     public bool Accept(string json, float now)
     {

@@ -22,7 +22,7 @@ using UnityEngine.InputSystem;
 // Pintu hanya terbuka/tertutup saat pemain menekan E sambil menghadap pintunya.
 // Jangan aktifkan SimplePlayer bersamaan dengan skrip ini.
 [RequireComponent(typeof(CharacterController))]
-public class PemainDesktop : MonoBehaviour, IRunProvider
+public class PemainDesktop : MonoBehaviour
 {
     [SerializeField] Transform kepala;          // tinggi 1.6 m
     [SerializeField] float kecepatan = 1.7f;
@@ -56,7 +56,7 @@ public class PemainDesktop : MonoBehaviour, IRunProvider
     [SerializeField, Range(0f, 1f)] float batasAsap = 0.2f;
 
     [Header("Tampilan di layar (OnGUI)")]
-    [SerializeField] bool tampilkanPetunjuk = true;   // tulisan [E] Buka pintu, asap gelap, spanduk selamat/Mati
+    [SerializeField] bool tampilkanPetunjuk = true;   // tulisan [E] Buka pintu, asap gelap, spanduk selamat/mati
     [SerializeField] bool tampilkanHud = false;       // waktu, bar nyawa, daftar tombol (matikan kalau sudah pakai panel sendiri)
 
     [Header("Event")]
@@ -66,26 +66,28 @@ public class PemainDesktop : MonoBehaviour, IRunProvider
     // Dipanggil setiap kali pemain menekan tombol ulang (R).
     public static event System.Action OnAnyRestart;
 
-    RunData data;
-    public IRunReadings Readings => data;
-    public float Nyawa => data.Nyawa;
-    public float NyawaMaks => data.NyawaMaks;
+    // Untuk dibaca panel UI lain (PanelKondisi).
+    public float Nyawa { get { return nyawa; } }
+    public float NyawaMaks { get { return nyawaMaks; } }
     public float WaktuBerjalan => waktu.Berjalan;
-    public float SisaWaktu => data.SisaWaktu;
-    public bool TerkenaPanas => data.TerkenaPanas;
+    public float SisaWaktu => waktu.SisaWaktu;
+    public bool TerkenaPanas { get; private set; }
     public bool DiSimulasi => gameObject.scene.name == "Simulation Room";
-    public bool Mati => data.Mati;
-    public bool Selesai => data.Selesai;
+    public bool Mati { get { return mati; } }
+    public bool Selesai { get { return selesai; } }
 
     CharacterController pengendali;
-    IMotionSamples telemetri;
+    TelemetryExtractor telemetri;
     float sudutAtasBawah;
     float lajuSekarang;
+    float nyawa;
     float asap;
     [SerializeField] WaktuPermainan waktu = new WaktuPermainan();
     bool waktuHabis;
     bool memuatUlang;
     SceneLoader kembali;
+    bool selesai;
+    bool mati;
     string petunjuk = "";
     Vector3 posisiAwal;
     float yawAwal;
@@ -98,12 +100,17 @@ public class PemainDesktop : MonoBehaviour, IRunProvider
     void Awake()
     {
         pengendali = GetComponent<CharacterController>();
-        telemetri = GetComponent<IMotionSamples>();
+        telemetri = GetComponent<TelemetryExtractor>();
 
         if (gameObject.tag == "Untagged")
             gameObject.tag = "Player";
 
-        if (kepala == null) kepala = ViewOrigin.Resolve(transform);
+        // Cadangan kalau slot kepala kosong: pakai kamera anak.
+        if (kepala == null)
+        {
+            Camera kam = GetComponentInChildren<Camera>();
+            if (kam != null) kepala = kam.transform;
+        }
 
         // Cegah dua pengendali pemain aktif bersamaan.
         Behaviour lama = GetComponent("SimplePlayer") as Behaviour;
@@ -113,7 +120,7 @@ public class PemainDesktop : MonoBehaviour, IRunProvider
             Debug.LogWarning("[PemainDesktop] SimplePlayer pada objek ini dinonaktifkan agar tidak bentrok.");
         }
 
-        data = new RunData(waktu, nyawaMaks);
+        nyawa = nyawaMaks;
     }
 
     void Start()
@@ -189,7 +196,7 @@ public class PemainDesktop : MonoBehaviour, IRunProvider
             if (kondisi != null) kondisi.ResetKondisi();
         }
 
-        if (!Mati && !Selesai && DiSimulasi && SisaWaktu <= 0f)
+        if (!mati && !selesai && DiSimulasi && SisaWaktu <= 0f)
             Gagal(true);
 
         if (TekanEsc()) Cursor.lockState = CursorLockMode.None;
@@ -198,12 +205,12 @@ public class PemainDesktop : MonoBehaviour, IRunProvider
         petunjuk = "";
         lajuSekarang = 0f;
 
-        if (Mati || Selesai || Cursor.lockState != CursorLockMode.Locked)
+        if (mati || selesai || Cursor.lockState != CursorLockMode.Locked)
         {
             if (telemetri != null) telemetri.ResetWindow();
-            // Pulihkan sudut dasar sebelum UmpanBalikGerak berjalan di LateUpdate.
+            // Pulihkan sudut dasar sebelum GoyahKamera berjalan di LateUpdate.
             if (kepala != null) kepala.localRotation = Quaternion.Euler(sudutAtasBawah, 0f, 0f);
-            if (Mati || Selesai) return;
+            if (mati || selesai) return;
         }
         else
         {
@@ -261,9 +268,13 @@ public class PemainDesktop : MonoBehaviour, IRunProvider
         sudutAtasBawah = 0f;
         if (kepala != null) kepala.localRotation = Quaternion.identity;
 
-        data.Reset();
+        nyawa = nyawaMaks;
         asap = 0f;
+        mati = false;
+        selesai = false;
         waktuHabis = false;
+        TerkenaPanas = false;
+        waktu.Ulang();
     }
 
     // ---------------------------------------------------------------
@@ -272,9 +283,6 @@ public class PemainDesktop : MonoBehaviour, IRunProvider
 
     void OnControllerColliderHit(ControllerColliderHit hit)
     {
-        if (telemetri != null && AturanBenturan.Dihitung(hit))
-            telemetri.RecordCollision(hit.gameObject.GetEntityId());
-
         if (!dorongObjek || lajuSekarang <= 0f) return;
 
         Rigidbody badan = hit.collider.attachedRigidbody;
@@ -378,13 +386,15 @@ public class PemainDesktop : MonoBehaviour, IRunProvider
 
     void OnTriggerEnter(Collider lain)
     {
-        if (Mati || Selesai || memuatUlang) return;
+        if (mati || selesai || memuatUlang) return;
 
         if (lain.tag == "Exit")
         {
-            data.Finish(true);
+            selesai = true;
+            waktu.Hentikan();
+            TerkenaPanas = false;
             Debug.Log("[PemainDesktop] Berhasil keluar dalam " + WaktuBerjalan.ToString("0.0") +
-                      " detik, nyawa " + Mathf.CeilToInt(Nyawa));
+                      " detik, nyawa " + Mathf.CeilToInt(nyawa));
             if (saatSampaiKeluar != null) saatSampaiKeluar.Invoke();
             return;
         }
@@ -414,17 +424,35 @@ public class PemainDesktop : MonoBehaviour, IRunProvider
 
     void BahayaApi()
     {
-        if (Selesai) return;
-        bool langsung = terkenaDamageApi && ExposureField.Contains(transform.position);
-        asap = terkenaDamageApi ? ExposureField.Density(transform.position + Vector3.up * 1.2f) : 0f;
-        data.Apply(langsung, asap, batasAsap, damagePanasPerDetik, damageAsapPerDetik, Time.deltaTime);
-        if (Nyawa <= 0f) Gagal(false);
+        TerkenaPanas = false;
+        if (selesai || !terkenaDamageApi)
+        {
+            asap = 0f;
+            return;
+        }
+
+        asap = FireSource.SmokeAt(transform.position + Vector3.up * 1.2f);
+
+        float dps = 0f;
+        TerkenaPanas = FireSource.HeatAt(transform.position);
+        if (TerkenaPanas) dps += damagePanasPerDetik;
+        if (asap > batasAsap) dps += damageAsapPerDetik * asap;
+        if (dps <= 0f) return;
+
+        nyawa -= dps * Time.deltaTime;
+        if (nyawa <= 0f)
+        {
+            nyawa = 0f;
+            Gagal(false);
+        }
     }
 
     void Gagal(bool kehabisanWaktu)
     {
-        data.Finish(false);
+        waktu.Hentikan();
         waktuHabis = kehabisanWaktu;
+        TerkenaPanas = false;
+        mati = true;
         saatMati?.Invoke();
         // Ambil jeda dari pemuat Safepoint yang terhubung di Inspector.
         if (DiSimulasi && saatMati != null)
@@ -480,10 +508,10 @@ public class PemainDesktop : MonoBehaviour, IRunProvider
             if (petunjuk.Length > 0)
                 GUI.Label(new Rect(w / 2f - 90f, h / 2f + 20f, 300f, 30f), petunjuk, gaya);
 
-            if (Selesai)
+            if (selesai)
                 Spanduk("SELAMAT! Anda keluar dalam " + WaktuBerjalan.ToString("0.0") +
                         " detik. Tekan R untuk mengulang.", w, h);
-            else if (Mati)
+            else if (mati)
             {
                 string pesan = waktuHabis ? "Waktu habis." : "Anda tidak selamat.";
                 if (kembali != null && kembali.SisaJeda > 0f)
@@ -497,7 +525,7 @@ public class PemainDesktop : MonoBehaviour, IRunProvider
             GUI.Label(new Rect(20f, 14f, 400f, 30f),
                       "Waktu: " + WaktuBerjalan.ToString("0.0") + " s", gaya);
 
-            float rasio = Nyawa / Mathf.Max(1f, nyawaMaks);
+            float rasio = nyawa / Mathf.Max(1f, nyawaMaks);
             Color lama = GUI.color;
 
             GUI.color = new Color(0f, 0f, 0f, 0.6f);

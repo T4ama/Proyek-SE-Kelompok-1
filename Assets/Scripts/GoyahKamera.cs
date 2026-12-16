@@ -2,7 +2,7 @@ using UnityEngine;
 
 // Pandangan bergoyang sesuai kondisi:
 // Panik = goyah kuat & cepat, Ragu-ragu = sedikit, Tenang = diam.
-public class UmpanBalikGerak : MonoBehaviour
+public class GoyahKamera : MonoBehaviour
 {
     [SerializeField] KondisiPemain kondisi;   // seret objek Pemain
     [SerializeField] float sudutPanik = 3f;   // miring maks saat panik (derajat)
@@ -11,7 +11,7 @@ public class UmpanBalikGerak : MonoBehaviour
     Vector3 posAwal;   // posisi kepala normal (tinggi 1.6 m)
     float kuat;        // kekuatan goyang sekarang (berubah halus)
 
-    IRunReadings pemain;
+    PemainDesktop pemain;
     float getaran;
     AudioSource denyut;
     AudioClip bunyi;
@@ -19,7 +19,7 @@ public class UmpanBalikGerak : MonoBehaviour
     void Start()
     {
         posAwal = transform.localPosition;
-        pemain = GetComponentInParent<IRunProvider>()?.Readings;
+        pemain = GetComponentInParent<PemainDesktop>();
     }
 
     // Dua ketukan rendah per siklus, tanpa berkas audio eksternal.

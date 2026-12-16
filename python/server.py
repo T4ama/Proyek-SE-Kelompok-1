@@ -63,7 +63,7 @@ def run_server(
     recv_port: int = 5005,
     send_port: int = 5006,
 ) -> None:
-    """Jalankan UDP lokal dengan fungsi yang mengembalikan kelas dan confidence."""
+    """Jalankan UDP lokal dengan fungsi yang mengembalikan label dan confidence."""
     hysteresis = HysteresisFilter()
     client_address = None
     current_run = None

@@ -1,6 +1,9 @@
 // Pemain orang pertama untuk menguji simulasi: berjalan, melihat, membuka pintu, dan memicu semua event yang ada.
 //
 // Pasang: GameObject kosong "Player" > Add Component > SimplePlayer (CharacterController ditambahkan otomatis).
+// Kamera: jadikan Main Camera anak dari Player, atau biarkan skrip membuat kamera sendiri
+// (hapus Main Camera lama di scene agar tidak ada dua AudioListener).
+//
 // Kontrol: WASD/panah = jalan, Shift = lari, mouse = melihat, E = buka/tutup pintu, R = ulangi dari titik awal,
 //          Esc = lepas kursor, klik kiri = kunci kursor lagi.
 //
@@ -63,8 +66,8 @@ public class SimplePlayer : MonoBehaviour
     public static event System.Action OnAnyRestart;
 
     private CharacterController cc;
-    private IMotionSamples telemetry;
-    private Transform cam;
+    private TelemetryExtractor telemetry;
+    private Camera cam;
     private float pitch;
     private float verticalVelocity;
     private float moveSpeed;          // kecepatan yang diminta input saat ini (0 bila diam), dipakai untuk kekuatan dorong
@@ -87,7 +90,7 @@ public class SimplePlayer : MonoBehaviour
     private void Awake()
     {
         cc = GetComponent<CharacterController>();
-        telemetry = GetComponent<IMotionSamples>();
+        telemetry = GetComponent<TelemetryExtractor>();
         cc.height = 1.8f;
         cc.radius = 0.3f;
         cc.center = new Vector3(0f, 0.9f, 0f);
@@ -95,9 +98,17 @@ public class SimplePlayer : MonoBehaviour
 
         if (gameObject.tag == "Untagged") gameObject.tag = "Player";
 
-        cam = ViewOrigin.Resolve(transform, true);
-        cam.localPosition = new Vector3(0f, eyeHeight, 0f);
-        cam.localRotation = Quaternion.identity;
+        cam = GetComponentInChildren<Camera>();
+        if (cam == null)
+        {
+            var go = new GameObject("Kamera");
+            go.transform.SetParent(transform, false);
+            go.tag = "MainCamera";
+            cam = go.AddComponent<Camera>();
+            go.AddComponent<AudioListener>();
+        }
+        cam.transform.localPosition = new Vector3(0f, eyeHeight, 0f);
+        cam.transform.localRotation = Quaternion.identity;
 
         health = maxHealth;
     }
@@ -153,8 +164,8 @@ public class SimplePlayer : MonoBehaviour
         float previousPitch = pitch;
         transform.Rotate(0f, d.x, 0f);
         pitch = Mathf.Clamp(pitch - d.y, -85f, 85f);
-        cam.localRotation = Quaternion.Euler(pitch, 0f, 0f);
-        // Ambil sudut kendali setelah pembatasan pitch, sebelum efek goyangan visual.
+        cam.transform.localRotation = Quaternion.Euler(pitch, 0f, 0f);
+        // Ambil sudut kendali setelah pembatasan pitch, sebelum efek goyangan kamera.
         return new Vector2(d.x, pitch - previousPitch);
     }
 
@@ -177,9 +188,6 @@ public class SimplePlayer : MonoBehaviour
     // Sebaliknya, benda yang bergerak tidak bisa mendorong balik pemain (CharacterController tidak terpengaruh gaya).
     private void OnControllerColliderHit(ControllerColliderHit hit)
     {
-        if (telemetry != null && AturanBenturan.Dihitung(hit))
-            telemetry.RecordCollision(hit.gameObject.GetEntityId());
-
         if (!pushObjects || moveSpeed <= 0f) return;
 
         Rigidbody body = hit.collider.attachedRigidbody;
@@ -214,7 +222,7 @@ public class SimplePlayer : MonoBehaviour
         dead = false;
         finished = false;
         startTime = Time.time;
-        cam.localRotation = Quaternion.identity;
+        cam.transform.localRotation = Quaternion.identity;
     }
 
     // ---------------------------------------------------------------
@@ -224,7 +232,7 @@ public class SimplePlayer : MonoBehaviour
     {
         hint = "";
         RaycastHit hit;
-        if (!Physics.Raycast(cam.position, cam.forward, out hit, interactDistance, ~0, QueryTriggerInteraction.Ignore))
+        if (!Physics.Raycast(cam.transform.position, cam.transform.forward, out hit, interactDistance, ~0, QueryTriggerInteraction.Ignore))
             return;
 
         Transform root = FindRoot(hit.collider.transform, "Pintu");
@@ -347,10 +355,10 @@ public class SimplePlayer : MonoBehaviour
             return;
         }
 
-        smoke = ExposureField.Density(transform.position + Vector3.up * 1.2f);
+        smoke = FireSource.SmokeAt(transform.position + Vector3.up * 1.2f);
 
         float dps = 0f;
-        if (ExposureField.Contains(transform.position)) dps += heatDamagePerSecond;
+        if (FireSource.HeatAt(transform.position)) dps += heatDamagePerSecond;
         if (smoke > smokeThreshold) dps += smokeDamagePerSecond * smoke;
         if (dps <= 0f) return;
 
