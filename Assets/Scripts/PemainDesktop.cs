@@ -1,12 +1,13 @@
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.Events;
+using UnityEngine.SceneManagement;
 
 #if ENABLE_INPUT_SYSTEM && !ENABLE_LEGACY_INPUT_MANAGER
 using UnityEngine.InputSystem;
 #endif
 
-// Kecepatan dipengaruhi kondisi: Panik lebih cepat, Ragu-ragu melambat.
+// Pengali kondisi netral agar prediksi AI tidak mengubah fitur kecepatan.
 //
 // Kontrol: WASD/panah = jalan, Shift = lari, mouse = melihat, E = buka/tutup pintu,
 //          R = ulangi dari titik awal, Esc = lepas kursor, klik kiri = kunci kursor lagi.
@@ -25,14 +26,14 @@ using UnityEngine.InputSystem;
 public class PemainDesktop : MonoBehaviour
 {
     [SerializeField] Transform kepala;          // tinggi 1.6 m
-    [SerializeField] float kecepatan = 1.4f;    // m/detik, jalan kaki
-    [SerializeField] float pengaliLari = 2f;    // tahan Shift = 2x lebih cepat
+    [SerializeField] float kecepatan = 1.7f;
+    [SerializeField] float pengaliLari = 2.6f / 1.7f;
     [SerializeField] float kepekaanMouse = 2f;
 
     [Header("Pengaruh kondisi")]
     [SerializeField] KondisiPemain kondisi;     // seret objek Pemain
-    [SerializeField] float pengaliPanik = 1.3f; // panik: terburu-buru
-    [SerializeField] float pengaliRagu = 0.6f;  // ragu-ragu: melambat
+    [SerializeField] float pengaliPanik = 1f;
+    [SerializeField] float pengaliRagu = 1f;
 
     [Header("Titik awal")]
     [SerializeField] bool pindahKeStartPoint = true;
@@ -74,6 +75,7 @@ public class PemainDesktop : MonoBehaviour
     public bool Selesai { get { return selesai; } }
 
     CharacterController pengendali;
+    TelemetryExtractor telemetri;
     float sudutAtasBawah;
     float lajuSekarang;
     float nyawa;
@@ -94,6 +96,7 @@ public class PemainDesktop : MonoBehaviour
     void Awake()
     {
         pengendali = GetComponent<CharacterController>();
+        telemetri = GetComponent<TelemetryExtractor>();
 
         if (gameObject.tag == "Untagged")
             gameObject.tag = "Player";
@@ -123,11 +126,40 @@ public class PemainDesktop : MonoBehaviour
 
         if (pindahKeStartPoint)
         {
-            GameObject sp = GameObject.Find("StartPoint");
-            if (sp != null)
+            string namaScene = SceneManager.GetActiveScene().name;
+
+            if (namaScene == "Simulation Room")
             {
-                posisiAwal = sp.transform.position + Vector3.up * 0.05f;
-                yawAwal = sp.transform.eulerAngles.y;
+                GameObject parentSpawn = GameObject.Find("RandomSpawnPoints");
+
+                if (parentSpawn != null && parentSpawn.transform.childCount > 0)
+                {
+                    int index = Random.Range(0, parentSpawn.transform.childCount);
+                    Transform titikSpawn = parentSpawn.transform.GetChild(index);
+
+                    posisiAwal = titikSpawn.position + Vector3.up * 0.05f;
+                    yawAwal = titikSpawn.eulerAngles.y;
+
+                    Debug.Log("[PemainDesktop] Spawn acak: " + titikSpawn.name);
+                }
+                else
+                {
+                    Debug.LogError("[PemainDesktop] RandomSpawnPoints tidak ditemukan atau kosong!");
+                }
+            }
+            else
+            {
+                GameObject sp = GameObject.Find("StartPoint");
+
+                if (sp != null)
+                {
+                    posisiAwal = sp.transform.position + Vector3.up * 0.05f;
+                    yawAwal = sp.transform.eulerAngles.y;
+                }
+                else
+                {
+                    Debug.LogError("[PemainDesktop] StartPoint tidak ditemukan!");
+                }
             }
         }
 
@@ -135,7 +167,6 @@ public class PemainDesktop : MonoBehaviour
         Cursor.lockState = CursorLockMode.Locked;
     }
 
-    // Mengembalikan pengali kecepatan sesuai kondisi sekarang
     float PengaliKondisi()
     {
         if (kondisi == null) return 1f;   // kalau slot kosong, jalan normal
@@ -153,6 +184,7 @@ public class PemainDesktop : MonoBehaviour
         {
             UlangiDariAwal();
             if (OnAnyRestart != null) OnAnyRestart();
+            if (kondisi != null) kondisi.ResetKondisi();
         }
 
         if (TekanEsc()) Cursor.lockState = CursorLockMode.None;
@@ -161,12 +193,18 @@ public class PemainDesktop : MonoBehaviour
         petunjuk = "";
         lajuSekarang = 0f;
 
-        if (mati || selesai) return;
-
-        if (Cursor.lockState == CursorLockMode.Locked)
+        if (mati || selesai || Cursor.lockState != CursorLockMode.Locked)
+        {
+            if (telemetri != null) telemetri.ResetWindow();
+            // Pulihkan sudut dasar sebelum GoyahKamera berjalan di LateUpdate.
+            if (kepala != null) kepala.localRotation = Quaternion.Euler(sudutAtasBawah, 0f, 0f);
+            if (mati || selesai) return;
+        }
+        else
         {
             // Menoleh kiri-kanan (badan) dan atas-bawah (kepala)
             Vector2 lihat = BacaLihat() * kepekaanMouse;
+            float sudutSebelum = sudutAtasBawah;
             transform.Rotate(0f, lihat.x, 0f);
             sudutAtasBawah = Mathf.Clamp(sudutAtasBawah - lihat.y, -80f, 80f);
             if (kepala != null)
@@ -175,6 +213,7 @@ public class PemainDesktop : MonoBehaviour
             // Arah jalan dari WASD
             Vector2 gerak = BacaGerak();
             Vector3 arah = transform.right * gerak.x + transform.forward * gerak.y;
+            if (arah.sqrMagnitude > 1f) arah.Normalize();
 
             // Kecepatan akhir = dasar x lari (Shift) x kondisi
             float laju = kecepatan * PengaliKondisi();
@@ -182,7 +221,13 @@ public class PemainDesktop : MonoBehaviour
 
             lajuSekarang = gerak.sqrMagnitude > 0.0001f ? laju : 0f;
 
+            Vector3 posisiSebelum = transform.position;
             pengendali.SimpleMove(arah * laju);
+            if (telemetri != null)
+            {
+                var putaran = new Vector2(lihat.x, sudutAtasBawah - sudutSebelum);
+                telemetri.RecordFrame(transform.position - posisiSebelum, putaran);
+            }
 
             Interaksi();
         }
@@ -196,6 +241,7 @@ public class PemainDesktop : MonoBehaviour
 
     void UlangiDariAwal()
     {
+        if (telemetri != null) telemetri.ResetWindow();
         pengendali.enabled = false;
         transform.position = posisiAwal;
         transform.rotation = Quaternion.Euler(0f, yawAwal, 0f);

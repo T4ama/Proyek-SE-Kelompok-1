@@ -1,16 +1,44 @@
 import unittest
 from itertools import combinations
 
-from hysteresis import HysteresisFilter
+from hysteresis import HysteresisFilter, ORIGINAL_CONFIG
 
 
 class HysteresisFilterTests(unittest.TestCase):
-    def test_calm_becomes_official_on_third_window_at_threshold(self):
-        filter_ = HysteresisFilter(initial_label=1)
+    def test_room_scan_needs_alternating_sweeps_even_at_high_confidence(self):
+        for speed, windows in ((0, 3), (1.7, 4)):
+            f = HysteresisFilter()
+            for _ in range(6):
+                self.assertEqual(f.update(1, .99, speed, 120, hesitation_look=False), "Tenang")
+            f.interrupt()
+            states = [f.update(1, .99, speed, 120, hesitation_look=i == 2) for i in range(windows)]
+            self.assertEqual(states, ["Tenang"] * (windows - 1) + ["Ragu-Ragu"])
 
-        self.assertEqual(filter_.update(predicted_label=0, confidence=0.80), "Ragu-Ragu")
-        self.assertEqual(filter_.update(predicted_label=0, confidence=0.80), "Ragu-Ragu")
-        self.assertEqual(filter_.update(predicted_label=0, confidence=0.80), "Tenang")
+    def test_sweep_evidence_expires_and_repeated_obstacles_still_qualify(self):
+        for c, r in ((2, 0), (0, 2)):
+            f = HysteresisFilter()
+            f.update(1, .95, 0, 120, hesitation_look=True)
+            f.update(1, .79, 0, 120, hesitation_look=False)
+            for _ in range(4):
+                self.assertEqual(f.update(1, .95, 0, 120, hesitation_look=False), "Tenang")
+            states = [f.update(1, .95, 0, 0, c, r, hesitation_look=False) for _ in range(3)]
+            self.assertEqual(states, ["Tenang", "Tenang", "Ragu-Ragu"])
+
+    def test_only_current_hesitation_recovers_in_two_calm_windows(self):
+        for f, expected in (
+            (HysteresisFilter(1), ["Ragu-Ragu", "Tenang", "Tenang"]),
+            (HysteresisFilter(2), ["Panik", "Panik", "Tenang"]),
+            (HysteresisFilter(1, ORIGINAL_CONFIG), ["Ragu-Ragu", "Ragu-Ragu", "Tenang"]),
+        ):
+            self.assertEqual([f.update(0, .80, 1.7, 0) for _ in range(3)], expected)
+
+    def test_hesitation_needs_consecutive_confident_calm_predictions(self):
+        for label, score in ((0, .79), (1, .99), (2, .99)):
+            f = HysteresisFilter(1)
+            self.assertEqual(f.update(0, .80), "Ragu-Ragu")
+            self.assertEqual(f.update(label, score), "Ragu-Ragu")
+            self.assertEqual(f.update(0, .80), "Ragu-Ragu")
+            self.assertEqual(f.update(0, .80), "Tenang")
 
     def test_nonqualifying_window_restarts_calm_count(self):
         for label, confidence in [(0, 0.79), (1, 0.95), (2, 0.95)]:
@@ -29,8 +57,27 @@ class HysteresisFilterTests(unittest.TestCase):
 
         self.assertEqual(filter_.update(predicted_label=2, confidence=0.95), "Tenang")
 
-    def test_hesitation_becomes_official_after_three_windows_for_each_indicator(self):
-        for features in ({"v": 1.7, "omega": 45.0}, {"c_count": 2}, {"r_count": 2}):
+    def test_short_look_then_steady_view_stays_calm(self):
+        f = HysteresisFilter()
+        samples = [(1.47, 111.11, .99), (1.44, 167.99, .97),
+                   (0.82, 206.57, .98), (1.65, 30.02, .97)]
+        self.assertEqual([f.update(1, score, v, omega) for v, omega, score in samples],
+                         ["Tenang"] * 4)
+
+    def test_walking_look_needs_four_windows(self):
+        f = HysteresisFilter()
+        self.assertEqual([f.update(1, .80, .65, 45) for _ in range(4)],
+                         ["Tenang"] * 3 + ["Ragu-Ragu"])
+
+    def test_additional_evidence_counts_only_in_current_streak(self):
+        f = HysteresisFilter()
+        f.update(1, .9, 1.7, 60, 2)
+        f.update(1, .9, 1.7, 0)
+        self.assertEqual([f.update(1, .9, 1.7, 60) for _ in range(3)], ["Tenang"] * 3)
+        self.assertEqual(f.update(1, .9, .4, 60), "Ragu-Ragu")
+
+    def test_hesitation_becomes_official_after_three_windows_with_other_evidence(self):
+        for features in ({"v": .64, "omega": 45.0}, {"c_count": 2}, {"r_count": 2}):
             with self.subTest(features=features):
                 filter_ = HysteresisFilter()
 
@@ -102,9 +149,9 @@ class HysteresisFilterTests(unittest.TestCase):
 
         self.assertEqual(results, ["Tenang", "Tenang", "Tenang", "Panik"])
 
-    def test_four_stable_windows_recover_from_panic_only(self):
+    def test_four_stable_windows_recover_from_hesitation_or_panic(self):
         for initial_label, expected in (
-            (1, ["Ragu-Ragu"] * 4),
+            (1, ["Ragu-Ragu"] * 3 + ["Tenang"]),
             (2, ["Panik", "Panik", "Panik", "Tenang"]),
         ):
             with self.subTest(initial_label=initial_label):
@@ -113,6 +160,14 @@ class HysteresisFilterTests(unittest.TestCase):
                 results = [filter_.update(2, 0.95, v=0.49, omega=44.9) for _ in range(4)]
 
                 self.assertEqual(results, expected)
+
+    def test_idle_hesitation_recovery_requires_uninterrupted_stillness(self):
+        f = HysteresisFilter(initial_label=1)
+        for action in (f.interrupt, lambda: f.update(1, 0.47, 0.5, 0),
+                       lambda: f.update(1, 0.47, 0, 45)):
+            self.assertEqual([f.update(1, 0.47, 0, 0) for _ in range(3)], ["Ragu-Ragu"] * 3)
+            action()
+        self.assertEqual([f.update(1, 0.47, 0, 0) for _ in range(4)], ["Ragu-Ragu"] * 3 + ["Tenang"])
 
     def test_nonqualifying_movement_restarts_panic_recovery(self):
         for features in (
@@ -135,11 +190,10 @@ class HysteresisFilterTests(unittest.TestCase):
         filter_ = HysteresisFilter(initial_label=1)
 
         self.assertEqual(filter_.update(0, 0.80), "Ragu-Ragu")
-        self.assertEqual(filter_.update(0, 0.80), "Ragu-Ragu")
         filter_.interrupt()
-        results = [filter_.update(0, 0.80) for _ in range(3)]
+        results = [filter_.update(0, 0.80) for _ in range(2)]
 
-        self.assertEqual(results, ["Ragu-Ragu", "Ragu-Ragu", "Tenang"])
+        self.assertEqual(results, ["Ragu-Ragu", "Tenang"])
 
     def test_interrupt_restarts_panic_recovery(self):
         filter_ = HysteresisFilter(initial_label=2)

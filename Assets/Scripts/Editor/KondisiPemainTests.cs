@@ -5,6 +5,22 @@ using Kondisi = KondisiPemain.Kondisi;
 
 public class KondisiPemainTests
 {
+    [Test]
+    public void PrefabPemainMemakaiTelemetriDanKecepatanPlaytest()
+    {
+        var prefab = UnityEditor.AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Prefabs/Pemain.prefab");
+        Assert.IsNotNull(prefab);
+        Assert.IsTrue(prefab.GetComponent<TelemetryExtractor>().enabled);
+        Assert.IsTrue(prefab.GetComponent<UdpTelemetryClient>().enabled);
+        Assert.IsTrue(prefab.GetComponent<KondisiPemain>().enabled);
+        var kontrol = new UnityEditor.SerializedObject(prefab.GetComponent<PemainDesktop>());
+        float jalan = kontrol.FindProperty("kecepatan").floatValue;
+        Assert.AreEqual(1.7f, jalan, 0.001f);
+        Assert.AreEqual(2.6f, jalan * kontrol.FindProperty("pengaliLari").floatValue, 0.001f);
+        Assert.AreEqual(1f, kontrol.FindProperty("pengaliPanik").floatValue);
+        Assert.AreEqual(1f, kontrol.FindProperty("pengaliRagu").floatValue);
+    }
+
     private GameObject pemain;
     private KondisiPemain kondisi;
 
@@ -31,6 +47,9 @@ public class KondisiPemainTests
         Assert.AreEqual(Kondisi.RaguRagu, kondisi.Sekarang);
         kondisi.TambahStres(35);
         Assert.AreEqual(Kondisi.Panik, kondisi.Sekarang);
+        kondisi.ResetKondisi();
+        Assert.AreEqual(Kondisi.Tenang, kondisi.Sekarang);
+        Assert.AreEqual(0f, kondisi.stres);
     }
 
     [Test]

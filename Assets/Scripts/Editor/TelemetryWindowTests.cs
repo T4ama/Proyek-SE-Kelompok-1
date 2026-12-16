@@ -3,6 +3,36 @@ using UnityEngine;
 
 public class TelemetryWindowTests
 {
+    [TestCase(35, -35, 35, true)]
+    [TestCase(-35, 35, -35, true)]
+    [TestCase(60, 60, 60, false)]
+    [TestCase(-90, 45, 45, false)]
+    [TestCase(35, -34, 35, false)]
+    public void DetectsOnlyThreeAlternatingHorizontalSweeps(int a, int b, int c, bool expected)
+    {
+        var window = new TelemetryWindow();
+        foreach (int yaw in new[] {a, b, c})
+            window.AddFrame(.5f, Vector3.zero, new Vector2(yaw, 60f));
+        Assert.AreEqual(expected, window.HesitationLook);
+        window.AddFrame(.5f, Vector3.zero, Vector2.zero);
+        Assert.IsFalse(window.HesitationLook);
+    }
+
+    [Test]
+    public void SweepsAccumulateAcrossFramesAndExpireOnTimeoutOrReset()
+    {
+        var window = new TelemetryWindow();
+        foreach (float yaw in new[] {20f, 15f, -20f, -15f, 35f, 0f})
+            window.AddFrame(.25f, Vector3.zero, new Vector2(yaw, 0));
+        Assert.IsTrue(window.HesitationLook);
+        window.Reset();
+        window.AddFrame(.5f, Vector3.zero, new Vector2(-40, 0));
+        Assert.IsFalse(window.HesitationLook);
+        window.AddFrame(.6f, Vector3.zero, new Vector2(40, 0));
+        window.AddFrame(.5f, Vector3.zero, new Vector2(-40, 0));
+        Assert.IsFalse(window.HesitationLook);
+    }
+
     [TestCase(0f, 0f)]
     [TestCase(0.85f, 1.7f)]
     [TestCase(1.3f, 2.6f)]
