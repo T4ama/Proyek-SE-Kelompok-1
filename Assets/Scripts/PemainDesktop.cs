@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.Events;
+using UnityEngine.SceneManagement;
 
 #if ENABLE_INPUT_SYSTEM && !ENABLE_LEGACY_INPUT_MANAGER
 using UnityEngine.InputSystem;
@@ -125,11 +126,40 @@ public class PemainDesktop : MonoBehaviour
 
         if (pindahKeStartPoint)
         {
-            GameObject sp = GameObject.Find("StartPoint");
-            if (sp != null)
+            string namaScene = SceneManager.GetActiveScene().name;
+
+            if (namaScene == "Simulation Room")
             {
-                posisiAwal = sp.transform.position + Vector3.up * 0.05f;
-                yawAwal = sp.transform.eulerAngles.y;
+                GameObject parentSpawn = GameObject.Find("RandomSpawnPoints");
+
+                if (parentSpawn != null && parentSpawn.transform.childCount > 0)
+                {
+                    int index = Random.Range(0, parentSpawn.transform.childCount);
+                    Transform titikSpawn = parentSpawn.transform.GetChild(index);
+
+                    posisiAwal = titikSpawn.position + Vector3.up * 0.05f;
+                    yawAwal = titikSpawn.eulerAngles.y;
+
+                    Debug.Log("[PemainDesktop] Spawn acak: " + titikSpawn.name);
+                }
+                else
+                {
+                    Debug.LogError("[PemainDesktop] RandomSpawnPoints tidak ditemukan atau kosong!");
+                }
+            }
+            else
+            {
+                GameObject sp = GameObject.Find("StartPoint");
+
+                if (sp != null)
+                {
+                    posisiAwal = sp.transform.position + Vector3.up * 0.05f;
+                    yawAwal = sp.transform.eulerAngles.y;
+                }
+                else
+                {
+                    Debug.LogError("[PemainDesktop] StartPoint tidak ditemukan!");
+                }
             }
         }
 
@@ -137,7 +167,6 @@ public class PemainDesktop : MonoBehaviour
         Cursor.lockState = CursorLockMode.Locked;
     }
 
-    // Mengembalikan pengali kecepatan sesuai kondisi sekarang
     float PengaliKondisi()
     {
         if (kondisi == null) return 1f;   // kalau slot kosong, jalan normal
