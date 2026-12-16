@@ -5,7 +5,7 @@ using System;
 // Script lain (gerak, panel info, efek layar) cukup "mendengarkan" OnKondisiBerubah.
 public class KondisiPemain : MonoBehaviour
 {
-    public enum Kondisi { Tenang, RaguRagu, Panik }
+    public enum Kondisi { Tenang = 0, RaguRagu = 1, Panik = 2 }
 
     [Tooltip("Kondisi saat simulasi dimulai")]
     public Kondisi kondisiAwal = Kondisi.Tenang;
@@ -21,11 +21,11 @@ public class KondisiPemain : MonoBehaviour
 
     public Kondisi Sekarang { get; private set; }
     public event Action<Kondisi> OnKondisiBerubah;
-    private UdpTelemetryClient klienAI;
+    private IClassification klienAI;
 
     void Start()
     {
-        klienAI = GetComponent<UdpTelemetryClient>();
+        klienAI = GetComponent<IClassification>();
         ResetKondisi();
     }
 
@@ -56,15 +56,7 @@ public class KondisiPemain : MonoBehaviour
     void Perbarui(bool paksa)
     {
         string statusAI = klienAI != null ? klienAI.State : null;
-        Kondisi baru = statusAI switch
-        {
-            "Tenang" => Kondisi.Tenang,
-            "Ragu-Ragu" => Kondisi.RaguRagu,
-            "Panik" => Kondisi.Panik,
-            _ when stres >= batasPanik => Kondisi.Panik,
-            _ when stres >= batasRagu => Kondisi.RaguRagu,
-            _ => Kondisi.Tenang
-        };
+        var baru = (Kondisi)DecisionRules.Select(statusAI, stres, batasRagu, batasPanik);
         if (paksa || baru != Sekarang)
         {
             Sekarang = baru;

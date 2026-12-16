@@ -1,0 +1,61 @@
+﻿Data uji | 6 sesi | 2045 sampel
+
+Random Forest | Benar 1729/2045
+              precision    recall  f1-score   support
+
+      Tenang     0.7028    0.7697    0.7347       547
+   Ragu-Ragu     0.8450    0.8011    0.8225       905
+       Panik     0.9915    0.9831    0.9873       593
+
+    accuracy                         0.8455      2045
+   macro avg     0.8464    0.8513    0.8482      2045
+weighted avg     0.8494    0.8455    0.8468      2045
+
+Baris aktual, kolom prediksi | Tenang | Ragu-Ragu | Panik
+[[421 125   1]
+ [176 725   4]
+ [  2   8 583]]
+Pergantian 349 | Meninggalkan status benar saat label tetap 169
+Tenang | Segmen cocok 1/1 | Median jeda 3 sampel
+Ragu-Ragu | Segmen cocok 6/6 | Median jeda 0.0 sampel
+Panik | Segmen cocok 5/5 | Median jeda 0 sampel
+
+Histeresis awal | Benar 1234/2045
+              precision    recall  f1-score   support
+
+      Tenang     0.4312    0.9909    0.6009       547
+   Ragu-Ragu     1.0000    0.1669    0.2860       905
+       Panik     0.8493    0.9123    0.8797       593
+
+    accuracy                         0.6034      2045
+   macro avg     0.7602    0.6900    0.5888      2045
+weighted avg     0.8042    0.6034    0.5424      2045
+
+Baris aktual, kolom prediksi | Tenang | Ragu-Ragu | Panik
+[[542   0   5]
+ [663 151  91]
+ [ 52   0 541]]
+Pergantian 12 | Meninggalkan status benar saat label tetap 1
+Tenang | Segmen cocok 1/1 | Median jeda 5 sampel
+Ragu-Ragu | Segmen cocok 2/6 | Median jeda 27.5 sampel
+Panik | Segmen cocok 5/5 | Median jeda 7 sampel
+
+Histeresis baru | Benar 1733/2045
+              precision    recall  f1-score   support
+
+      Tenang     0.6546    0.9909    0.7884       547
+   Ragu-Ragu     0.9954    0.7182    0.8344       905
+       Panik     0.9592    0.9123    0.9352       593
+
+    accuracy                         0.8474      2045
+   macro avg     0.8697    0.8738    0.8526      2045
+weighted avg     0.8938    0.8474    0.8513      2045
+
+Baris aktual, kolom prediksi | Tenang | Ragu-Ragu | Panik
+[[542   0   5]
+ [237 650  18]
+ [ 49   3 541]]
+Pergantian 35 | Meninggalkan status benar saat label tetap 11
+Tenang | Segmen cocok 1/1 | Median jeda 5 sampel
+Ragu-Ragu | Segmen cocok 6/6 | Median jeda 4.0 sampel
+Panik | Segmen cocok 5/5 | Median jeda 7 sampel

@@ -54,7 +54,7 @@ public class PengecekSasaran : MonoBehaviour
     void Lapor(string nama, float ukuran, float jarak, string jenis)
     {
         // Rumus visual angle, hasil diubah dari radian ke derajat
-        float derajat = 2f * Mathf.Atan(ukuran / (2f * jarak)) * Mathf.Rad2Deg;
+        float derajat = DecisionRules.VisualAngle(ukuran, jarak);
 
         string hasil = derajat >= batasDerajat ? "LOLOS" : "GAGAL";
 

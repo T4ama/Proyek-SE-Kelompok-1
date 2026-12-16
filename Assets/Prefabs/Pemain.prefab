@@ -150,7 +150,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: b143636b8c81ccc40a2b5ad57ba7c22c, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::GoyahKamera
+  m_EditorClassIdentifier: Assembly-CSharp::UmpanBalikGerak
   kondisi: {fileID: 7913654159699823707}
   sudutPanik: 3
   sudutRagu: 1
@@ -477,7 +477,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 35599f9e3d8a4589a5382432008c348f, type: 3}
   m_Name:
-  m_EditorClassIdentifier: Assembly-CSharp::TelemetryExtractor
+  m_EditorClassIdentifier: K1.Data::TelemetryExtractor
 --- !u!114 &7904531562935411602
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -489,7 +489,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: b51e6afaf90643ca88f127596d31c825, type: 3}
   m_Name:
-  m_EditorClassIdentifier: Assembly-CSharp::UdpTelemetryClient
+  m_EditorClassIdentifier: K1.Data::UdpTelemetryClient
 --- !u!114 &7913654159699823707
 MonoBehaviour:
   m_ObjectHideFlags: 0

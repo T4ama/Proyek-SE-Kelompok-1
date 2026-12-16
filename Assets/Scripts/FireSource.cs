@@ -1,44 +1,20 @@
-// Satu sumber api. Prefab P_Fire berisi komponen ini beserta lima lapisan
-// ParticleSystem (inti api, api luar, bara, asap, cahaya lantai) dan satu Light.
-//
-// Animasi:
-//   - api membesar bertahap dari kecil ke penuh selama growTime detik (kurva growth)
-//   - tiap frame, laju emisi, ukuran, dan kecepatan partikel diskalakan mengikuti intensitas
-//   - cahaya berkedip memakai Perlin noise
-//   - asap naik, lalu menumpuk di bawah plafon (bidang tumbukan CeilingPlane) dan menyebar
-
 using System;
 using System.Collections.Generic;
 using UnityEngine;
 
 [DisallowMultipleComponent]
-public class FireSource : MonoBehaviour
+public class FireSource : MonoBehaviour, IRegion
 {
     // ---------------------------------------------------------------
     //  Daftar global
     // ---------------------------------------------------------------
     public static event Action<FireSource> OnAnyIgnited;
 
-    private static readonly List<FireSource> burning = new List<FireSource>();
-
-    public static bool AnyBurning { get { return burning.Count > 0; } }
-
-    public static bool HeatAt(Vector3 worldPos)
-    {
-        for (int i = 0; i < burning.Count; i++)
-        {
-            if (burning[i].IsInHeat(worldPos)) return true;
-        }
-        return false;
-    }
-
-    public static float SmokeAt(Vector3 worldPos)
-    {
-        float best = 0f;
-        for (int i = 0; i < burning.Count; i++)
-            best = Mathf.Max(best, burning[i].SmokeDensityAt(worldPos));
-        return best;
-    }
+    public static bool AnyBurning => ExposureField.Active;
+    public static bool HeatAt(Vector3 worldPos) => ExposureField.Contains(worldPos);
+    public static float SmokeAt(Vector3 worldPos) => ExposureField.Density(worldPos);
+    bool IRegion.Contains(Vector3 position) => IsInHeat(position);
+    float IRegion.Density(Vector3 position) => SmokeDensityAt(position);
 
     // ---------------------------------------------------------------
     //  Pengaturan
@@ -128,12 +104,12 @@ public class FireSource : MonoBehaviour
 
     private void OnDisable()
     {
-        burning.Remove(this);
+        ExposureField.Remove(this);
     }
 
     private void OnEnable()
     {
-        if (IsBurning && !burning.Contains(this)) burning.Add(this);
+        if (IsBurning) ExposureField.Register(this);
     }
 
     private void Update()
@@ -210,7 +186,7 @@ public class FireSource : MonoBehaviour
         IsBurning = true;
         extinguishing = false;
         burnStart = Time.time;
-        if (!burning.Contains(this)) burning.Add(this);
+        ExposureField.Register(this);
 
         SetEmitting(true);
         if (fireLight != null) fireLight.enabled = true;
@@ -227,7 +203,7 @@ public class FireSource : MonoBehaviour
         IsBurning = false;
         extinguishing = false;
         intensity = 0f;
-        burning.Remove(this);
+        ExposureField.Remove(this);
 
         for (int i = 0; i < layers.Count; i++)
             layers[i].ps.Stop(true, ParticleSystemStopBehavior.StopEmitting);   // asap yang tersisa menghilang sendiri

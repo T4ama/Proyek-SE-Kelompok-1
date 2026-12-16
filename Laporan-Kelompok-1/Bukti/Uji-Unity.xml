@@ -1,0 +1,232 @@
+<?xml version="1.0" encoding="utf-8"?>
+<test-run id="2" testcasecount="32" result="Passed" total="32" passed="32" failed="0" inconclusive="0" skipped="0" asserts="0" engine-version="3.5.0.0" clr-version="4.0.30319.42000" start-time="2026-12-16 12:45:18Z" end-time="2026-12-16 12:45:19Z" duration="0.3463948">
+  <test-suite type="TestSuite" id="1000" name="Proyek SE Kelompok 1" fullname="Proyek SE Kelompok 1" runstate="Runnable" testcasecount="32" result="Passed" start-time="2026-12-16 12:45:18Z" end-time="2026-12-16 12:45:19Z" duration="0.346395" total="32" passed="32" failed="0" inconclusive="0" skipped="0" asserts="0">
+    <properties>
+      <property name="platform" value="EditMode" />
+    </properties>
+    <test-suite type="Assembly" id="1040" name="Assembly-CSharp-Editor.dll" fullname="C:/Users/HYPE AMD/AppData/Local/Temp/SE1-AuditorK1-1612/Library/ScriptAssemblies/Assembly-CSharp-Editor.dll" runstate="Runnable" testcasecount="32" result="Passed" start-time="2026-12-16 12:45:18Z" end-time="2026-12-16 12:45:19Z" duration="0.331824" total="32" passed="32" failed="0" inconclusive="0" skipped="0" asserts="0">
+      <properties>
+        <property name="_PID" value="16440" />
+        <property name="_APPDOMAIN" value="Unity Child Domain" />
+        <property name="platform" value="EditMode" />
+        <property name="EditorOnly" value="True" />
+      </properties>
+      <test-suite type="TestFixture" id="1001" name="KondisiPemainTests" fullname="KondisiPemainTests" classname="KondisiPemainTests" runstate="Runnable" testcasecount="3" result="Passed" start-time="2026-12-16 12:45:18Z" end-time="2026-12-16 12:45:18Z" duration="0.275850" total="3" passed="3" failed="0" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <test-case id="1002" name="PrefabPemainMemakaiTelemetriDanKecepatanPlaytest" fullname="KondisiPemainTests.PrefabPemainMemakaiTelemetriDanKecepatanPlaytest" methodname="PrefabPemainMemakaiTelemetriDanKecepatanPlaytest" classname="KondisiPemainTests" runstate="Runnable" seed="791968400" result="Passed" start-time="2026-12-16 12:45:18Z" end-time="2026-12-16 12:45:18Z" duration="0.214240" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="1004" name="StatusResmiMengalahkanPrediksiDanStresSampaiKoneksiPutus" fullname="KondisiPemainTests.StatusResmiMengalahkanPrediksiDanStresSampaiKoneksiPutus" methodname="StatusResmiMengalahkanPrediksiDanStresSampaiKoneksiPutus" classname="KondisiPemainTests" runstate="Runnable" seed="563523917" result="Passed" start-time="2026-12-16 12:45:18Z" end-time="2026-12-16 12:45:18Z" duration="0.013943" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="1003" name="TanpaKlienTetapMemakaiStresLokal" fullname="KondisiPemainTests.TanpaKlienTetapMemakaiStresLokal" methodname="TanpaKlienTetapMemakaiStresLokal" classname="KondisiPemainTests" runstate="Runnable" seed="276377424" result="Passed" start-time="2026-12-16 12:45:18Z" end-time="2026-12-16 12:45:18Z" duration="0.001029" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+      </test-suite>
+      <test-suite type="TestFixture" id="1005" name="TelemetryWindowTests" fullname="TelemetryWindowTests" classname="TelemetryWindowTests" runstate="Runnable" testcasecount="20" result="Passed" start-time="2026-12-16 12:45:18Z" end-time="2026-12-16 12:45:19Z" duration="0.032899" total="20" passed="20" failed="0" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <test-case id="1019" name="CollisionCooldownIsPerObjectAndSurvivesWindowBoundary" fullname="TelemetryWindowTests.CollisionCooldownIsPerObjectAndSurvivesWindowBoundary" methodname="CollisionCooldownIsPerObjectAndSurvivesWindowBoundary" classname="TelemetryWindowTests" runstate="Runnable" seed="1778483280" result="Passed" start-time="2026-12-16 12:45:19Z" end-time="2026-12-16 12:45:19Z" duration="0.005227" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="1017" name="CountsBothDirectionsAndDividesByActualElapsedTime" fullname="TelemetryWindowTests.CountsBothDirectionsAndDividesByActualElapsedTime" methodname="CountsBothDirectionsAndDividesByActualElapsedTime" classname="TelemetryWindowTests" runstate="Runnable" seed="1685951372" result="Passed" start-time="2026-12-16 12:45:19Z" end-time="2026-12-16 12:45:19Z" duration="0.003777" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-suite type="ParameterizedMethod" id="1011" name="DetectsOnlyThreeAlternatingHorizontalSweeps" fullname="TelemetryWindowTests.DetectsOnlyThreeAlternatingHorizontalSweeps" classname="TelemetryWindowTests" runstate="Runnable" testcasecount="5" result="Passed" start-time="2026-12-16 12:45:19Z" end-time="2026-12-16 12:45:19Z" duration="0.004413" total="5" passed="5" failed="0" inconclusive="0" skipped="0" asserts="0">
+          <properties />
+          <test-case id="1006" name="DetectsOnlyThreeAlternatingHorizontalSweeps(35,-35,35,True)" fullname="TelemetryWindowTests.DetectsOnlyThreeAlternatingHorizontalSweeps(35,-35,35,True)" methodname="DetectsOnlyThreeAlternatingHorizontalSweeps" classname="TelemetryWindowTests" runstate="Runnable" seed="1980805909" result="Passed" start-time="2026-12-16 12:45:19Z" end-time="2026-12-16 12:45:19Z" duration="0.001835" asserts="0">
+            <properties>
+              <property name="retryIteration" value="0" />
+              <property name="repeatIteration" value="0" />
+            </properties>
+          </test-case>
+          <test-case id="1007" name="DetectsOnlyThreeAlternatingHorizontalSweeps(-35,35,-35,True)" fullname="TelemetryWindowTests.DetectsOnlyThreeAlternatingHorizontalSweeps(-35,35,-35,True)" methodname="DetectsOnlyThreeAlternatingHorizontalSweeps" classname="TelemetryWindowTests" runstate="Runnable" seed="1374187813" result="Passed" start-time="2026-12-16 12:45:19Z" end-time="2026-12-16 12:45:19Z" duration="0.000227" asserts="0">
+            <properties>
+              <property name="retryIteration" value="0" />
+              <property name="repeatIteration" value="0" />
+            </properties>
+          </test-case>
+          <test-case id="1008" name="DetectsOnlyThreeAlternatingHorizontalSweeps(60,60,60,False)" fullname="TelemetryWindowTests.DetectsOnlyThreeAlternatingHorizontalSweeps(60,60,60,False)" methodname="DetectsOnlyThreeAlternatingHorizontalSweeps" classname="TelemetryWindowTests" runstate="Runnable" seed="1518246154" result="Passed" start-time="2026-12-16 12:45:19Z" end-time="2026-12-16 12:45:19Z" duration="0.000117" asserts="0">
+            <properties>
+              <property name="retryIteration" value="0" />
+              <property name="repeatIteration" value="0" />
+            </properties>
+          </test-case>
+          <test-case id="1009" name="DetectsOnlyThreeAlternatingHorizontalSweeps(-90,45,45,False)" fullname="TelemetryWindowTests.DetectsOnlyThreeAlternatingHorizontalSweeps(-90,45,45,False)" methodname="DetectsOnlyThreeAlternatingHorizontalSweeps" classname="TelemetryWindowTests" runstate="Runnable" seed="980198907" result="Passed" start-time="2026-12-16 12:45:19Z" end-time="2026-12-16 12:45:19Z" duration="0.000125" asserts="0">
+            <properties>
+              <property name="retryIteration" value="0" />
+              <property name="repeatIteration" value="0" />
+            </properties>
+          </test-case>
+          <test-case id="1010" name="DetectsOnlyThreeAlternatingHorizontalSweeps(35,-34,35,False)" fullname="TelemetryWindowTests.DetectsOnlyThreeAlternatingHorizontalSweeps(35,-34,35,False)" methodname="DetectsOnlyThreeAlternatingHorizontalSweeps" classname="TelemetryWindowTests" runstate="Runnable" seed="267557938" result="Passed" start-time="2026-12-16 12:45:19Z" end-time="2026-12-16 12:45:19Z" duration="0.000099" asserts="0">
+            <properties>
+              <property name="retryIteration" value="0" />
+              <property name="repeatIteration" value="0" />
+            </properties>
+          </test-case>
+        </test-suite>
+        <test-case id="1026" name="PauseSeparatesTurnsAndNeitherPitchNorWalkingBackwardsCounts" fullname="TelemetryWindowTests.PauseSeparatesTurnsAndNeitherPitchNorWalkingBackwardsCounts" methodname="PauseSeparatesTurnsAndNeitherPitchNorWalkingBackwardsCounts" classname="TelemetryWindowTests" runstate="Runnable" seed="404098602" result="Passed" start-time="2026-12-16 12:45:19Z" end-time="2026-12-16 12:45:19Z" duration="0.000495" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="1028" name="RestartClearsCountsCooldownAndUnfinishedTurn" fullname="TelemetryWindowTests.RestartClearsCountsCooldownAndUnfinishedTurn" methodname="RestartClearsCountsCooldownAndUnfinishedTurn" classname="TelemetryWindowTests" runstate="Runnable" seed="553771867" result="Passed" start-time="2026-12-16 12:45:19Z" end-time="2026-12-16 12:45:19Z" duration="0.001211" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="1018" name="RestartDropsPartialWindowAndPausedFrames" fullname="TelemetryWindowTests.RestartDropsPartialWindowAndPausedFrames" methodname="RestartDropsPartialWindowAndPausedFrames" classname="TelemetryWindowTests" runstate="Runnable" seed="186752764" result="Passed" start-time="2026-12-16 12:45:19Z" end-time="2026-12-16 12:45:19Z" duration="0.000755" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="1012" name="SweepsAccumulateAcrossFramesAndExpireOnTimeoutOrReset" fullname="TelemetryWindowTests.SweepsAccumulateAcrossFramesAndExpireOnTimeoutOrReset" methodname="SweepsAccumulateAcrossFramesAndExpireOnTimeoutOrReset" classname="TelemetryWindowTests" runstate="Runnable" seed="1522150365" result="Passed" start-time="2026-12-16 12:45:19Z" end-time="2026-12-16 12:45:19Z" duration="0.000717" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-suite type="ParameterizedMethod" id="1025" name="TurnCanFinishInNextWindowWhileStanding" fullname="TelemetryWindowTests.TurnCanFinishInNextWindowWhileStanding" classname="TelemetryWindowTests" runstate="Runnable" testcasecount="5" result="Passed" start-time="2026-12-16 12:45:19Z" end-time="2026-12-16 12:45:19Z" duration="0.003330" total="5" passed="5" failed="0" inconclusive="0" skipped="0" asserts="0">
+          <properties />
+          <test-case id="1020" name="TurnCanFinishInNextWindowWhileStanding(90.0f,60.0f,1)" fullname="TelemetryWindowTests.TurnCanFinishInNextWindowWhileStanding(90.0f,60.0f,1)" methodname="TurnCanFinishInNextWindowWhileStanding" classname="TelemetryWindowTests" runstate="Runnable" seed="111217086" result="Passed" start-time="2026-12-16 12:45:19Z" end-time="2026-12-16 12:45:19Z" duration="0.001118" asserts="0">
+            <properties>
+              <property name="retryIteration" value="0" />
+              <property name="repeatIteration" value="0" />
+            </properties>
+          </test-case>
+          <test-case id="1021" name="TurnCanFinishInNextWindowWhileStanding(-90.0f,-60.0f,1)" fullname="TelemetryWindowTests.TurnCanFinishInNextWindowWhileStanding(-90.0f,-60.0f,1)" methodname="TurnCanFinishInNextWindowWhileStanding" classname="TelemetryWindowTests" runstate="Runnable" seed="2087253446" result="Passed" start-time="2026-12-16 12:45:19Z" end-time="2026-12-16 12:45:19Z" duration="0.000168" asserts="0">
+            <properties>
+              <property name="retryIteration" value="0" />
+              <property name="repeatIteration" value="0" />
+            </properties>
+          </test-case>
+          <test-case id="1022" name="TurnCanFinishInNextWindowWhileStanding(90.0f,59.0f,0)" fullname="TelemetryWindowTests.TurnCanFinishInNextWindowWhileStanding(90.0f,59.0f,0)" methodname="TurnCanFinishInNextWindowWhileStanding" classname="TelemetryWindowTests" runstate="Runnable" seed="34698566" result="Passed" start-time="2026-12-16 12:45:19Z" end-time="2026-12-16 12:45:19Z" duration="0.000095" asserts="0">
+            <properties>
+              <property name="retryIteration" value="0" />
+              <property name="repeatIteration" value="0" />
+            </properties>
+          </test-case>
+          <test-case id="1023" name="TurnCanFinishInNextWindowWhileStanding(90.0f,-90.0f,0)" fullname="TelemetryWindowTests.TurnCanFinishInNextWindowWhileStanding(90.0f,-90.0f,0)" methodname="TurnCanFinishInNextWindowWhileStanding" classname="TelemetryWindowTests" runstate="Runnable" seed="493150518" result="Passed" start-time="2026-12-16 12:45:19Z" end-time="2026-12-16 12:45:19Z" duration="0.000091" asserts="0">
+            <properties>
+              <property name="retryIteration" value="0" />
+              <property name="repeatIteration" value="0" />
+            </properties>
+          </test-case>
+          <test-case id="1024" name="TurnCanFinishInNextWindowWhileStanding(-358.0f,90.0f,0)" fullname="TelemetryWindowTests.TurnCanFinishInNextWindowWhileStanding(-358.0f,90.0f,0)" methodname="TurnCanFinishInNextWindowWhileStanding" classname="TelemetryWindowTests" runstate="Runnable" seed="1668711433" result="Passed" start-time="2026-12-16 12:45:19Z" end-time="2026-12-16 12:45:19Z" duration="0.000083" asserts="0">
+            <properties>
+              <property name="retryIteration" value="0" />
+              <property name="repeatIteration" value="0" />
+            </properties>
+          </test-case>
+        </test-suite>
+        <test-case id="1027" name="TwoSeparateUTurnsCountTwiceInOneWindow" fullname="TelemetryWindowTests.TwoSeparateUTurnsCountTwiceInOneWindow" methodname="TwoSeparateUTurnsCountTwiceInOneWindow" classname="TelemetryWindowTests" runstate="Runnable" seed="1746693763" result="Passed" start-time="2026-12-16 12:45:19Z" end-time="2026-12-16 12:45:19Z" duration="0.000511" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-suite type="ParameterizedMethod" id="1016" name="UsesActualHorizontalDistanceOnly" fullname="TelemetryWindowTests.UsesActualHorizontalDistanceOnly" classname="TelemetryWindowTests" runstate="Runnable" testcasecount="3" result="Passed" start-time="2026-12-16 12:45:19Z" end-time="2026-12-16 12:45:19Z" duration="0.002658" total="3" passed="3" failed="0" inconclusive="0" skipped="0" asserts="0">
+          <properties />
+          <test-case id="1013" name="UsesActualHorizontalDistanceOnly(0.0f,0.0f)" fullname="TelemetryWindowTests.UsesActualHorizontalDistanceOnly(0.0f,0.0f)" methodname="UsesActualHorizontalDistanceOnly" classname="TelemetryWindowTests" runstate="Runnable" seed="2055440442" result="Passed" start-time="2026-12-16 12:45:19Z" end-time="2026-12-16 12:45:19Z" duration="0.001112" asserts="0">
+            <properties>
+              <property name="retryIteration" value="0" />
+              <property name="repeatIteration" value="0" />
+            </properties>
+          </test-case>
+          <test-case id="1014" name="UsesActualHorizontalDistanceOnly(0.85f,1.7f)" fullname="TelemetryWindowTests.UsesActualHorizontalDistanceOnly(0.85f,1.7f)" methodname="UsesActualHorizontalDistanceOnly" classname="TelemetryWindowTests" runstate="Runnable" seed="130165956" result="Passed" start-time="2026-12-16 12:45:19Z" end-time="2026-12-16 12:45:19Z" duration="0.000150" asserts="0">
+            <properties>
+              <property name="retryIteration" value="0" />
+              <property name="repeatIteration" value="0" />
+            </properties>
+          </test-case>
+          <test-case id="1015" name="UsesActualHorizontalDistanceOnly(1.3f,2.6f)" fullname="TelemetryWindowTests.UsesActualHorizontalDistanceOnly(1.3f,2.6f)" methodname="UsesActualHorizontalDistanceOnly" classname="TelemetryWindowTests" runstate="Runnable" seed="1058916344" result="Passed" start-time="2026-12-16 12:45:19Z" end-time="2026-12-16 12:45:19Z" duration="0.000088" asserts="0">
+            <properties>
+              <property name="retryIteration" value="0" />
+              <property name="repeatIteration" value="0" />
+            </properties>
+          </test-case>
+        </test-suite>
+      </test-suite>
+      <test-suite type="TestFixture" id="1029" name="UdpTelemetryTests" fullname="UdpTelemetryTests" classname="UdpTelemetryTests" runstate="Runnable" testcasecount="9" result="Passed" start-time="2026-12-16 12:45:19Z" end-time="2026-12-16 12:45:19Z" duration="0.019045" total="9" passed="9" failed="0" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <test-case id="1031" name="EncodesFourFeaturesInProtocolOrder" fullname="UdpTelemetryTests.EncodesFourFeaturesInProtocolOrder" methodname="EncodesFourFeaturesInProtocolOrder" classname="UdpTelemetryTests" runstate="Runnable" seed="654732911" result="Passed" start-time="2026-12-16 12:45:19Z" end-time="2026-12-16 12:45:19Z" duration="0.003842" asserts="0">
+          <properties>
+            <property name="SetCulture" value="id-ID" />
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="1032" name="KeepsOfficialStateSeparateFromPredictionAndExpiresStaleReply" fullname="UdpTelemetryTests.KeepsOfficialStateSeparateFromPredictionAndExpiresStaleReply" methodname="KeepsOfficialStateSeparateFromPredictionAndExpiresStaleReply" classname="UdpTelemetryTests" runstate="Runnable" seed="1552577511" result="Passed" start-time="2026-12-16 12:45:19Z" end-time="2026-12-16 12:45:19Z" duration="0.000760" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-suite type="ParameterizedMethod" id="1039" name="RejectsInvalidResponse" fullname="UdpTelemetryTests.RejectsInvalidResponse" classname="UdpTelemetryTests" runstate="Runnable" testcasecount="6" result="Passed" start-time="2026-12-16 12:45:19Z" end-time="2026-12-16 12:45:19Z" duration="0.004621" total="6" passed="6" failed="0" inconclusive="0" skipped="0" asserts="0">
+          <properties />
+          <test-case id="1033" name="RejectsInvalidResponse(&quot;invalid&quot;)" fullname="UdpTelemetryTests.RejectsInvalidResponse(&quot;invalid&quot;)" methodname="RejectsInvalidResponse" classname="UdpTelemetryTests" runstate="Runnable" seed="1155300079" result="Passed" start-time="2026-12-16 12:45:19Z" end-time="2026-12-16 12:45:19Z" duration="0.001953" asserts="0">
+            <properties>
+              <property name="retryIteration" value="0" />
+              <property name="repeatIteration" value="0" />
+            </properties>
+          </test-case>
+          <test-case id="1034" name="RejectsInvalidResponse(&quot;{\&quot;state\&quot;:\&quot;Tenang\&quot;,\&quot;predicted_state\&quot;:\&quot;Panik\&quot;}&quot;)" fullname="UdpTelemetryTests.RejectsInvalidResponse(&quot;{\&quot;state\&quot;:\&quot;Tenang\&quot;,\&quot;predicted_state\&quot;:\&quot;Panik\&quot;}&quot;)" methodname="RejectsInvalidResponse" classname="UdpTelemetryTests" runstate="Runnable" seed="132476630" result="Passed" start-time="2026-12-16 12:45:19Z" end-time="2026-12-16 12:45:19Z" duration="0.000216" asserts="0">
+            <properties>
+              <property name="retryIteration" value="0" />
+              <property name="repeatIteration" value="0" />
+            </properties>
+          </test-case>
+          <test-case id="1035" name="RejectsInvalidResponse(&quot;{\&quot;state\&quot;:\&quot;Tenang\&quot;,\&quot;predicted_state\&quot;:\&quot;Panik\&quot;,\&quot;confidence\&quot;:1.1}&quot;)" fullname="UdpTelemetryTests.RejectsInvalidResponse(&quot;{\&quot;state\&quot;:\&quot;Tenang\&quot;,\&quot;predicted_state\&quot;:\&quot;Panik\&quot;,\&quot;confidence\&quot;:1.1}&quot;)" methodname="RejectsInvalidResponse" classname="UdpTelemetryTests" runstate="Runnable" seed="1962900877" result="Passed" start-time="2026-12-16 12:45:19Z" end-time="2026-12-16 12:45:19Z" duration="0.000145" asserts="0">
+            <properties>
+              <property name="retryIteration" value="0" />
+              <property name="repeatIteration" value="0" />
+            </properties>
+          </test-case>
+          <test-case id="1036" name="RejectsInvalidResponse(&quot;{\&quot;state\&quot;:\&quot;Tenang\&quot;,\&quot;predicted_state\&quot;:\&quot;Panik\&quot;,\&quot;confidence\&quot;:NaN}&quot;)" fullname="UdpTelemetryTests.RejectsInvalidResponse(&quot;{\&quot;state\&quot;:\&quot;Tenang\&quot;,\&quot;predicted_state\&quot;:\&quot;Panik\&quot;,\&quot;confidence\&quot;:NaN}&quot;)" methodname="RejectsInvalidResponse" classname="UdpTelemetryTests" runstate="Runnable" seed="218985332" result="Passed" start-time="2026-12-16 12:45:19Z" end-time="2026-12-16 12:45:19Z" duration="0.000364" asserts="0">
+            <properties>
+              <property name="retryIteration" value="0" />
+              <property name="repeatIteration" value="0" />
+            </properties>
+          </test-case>
+          <test-case id="1037" name="RejectsInvalidResponse(&quot;{\&quot;state\&quot;:\&quot;Tenang\&quot;,\&quot;predicted_state\&quot;:\&quot;Panik\&quot;,\&quot;confidence\&quot;:\&quot;0.8\&quot;}&quot;)" fullname="UdpTelemetryTests.RejectsInvalidResponse(&quot;{\&quot;state\&quot;:\&quot;Tenang\&quot;,\&quot;predicted_state\&quot;:\&quot;Panik\&quot;,\&quot;confidence\&quot;:\&quot;0.8\&quot;}&quot;)" methodname="RejectsInvalidResponse" classname="UdpTelemetryTests" runstate="Runnable" seed="193834804" result="Passed" start-time="2026-12-16 12:45:19Z" end-time="2026-12-16 12:45:19Z" duration="0.000105" asserts="0">
+            <properties>
+              <property name="retryIteration" value="0" />
+              <property name="repeatIteration" value="0" />
+            </properties>
+          </test-case>
+          <test-case id="1038" name="RejectsInvalidResponse(&quot;{\&quot;state\&quot;:\&quot;Tenang\&quot;,\&quot;predicted_state\&quot;:\&quot;Lain\&quot;,\&quot;confidence\&quot;:0.8}&quot;)" fullname="UdpTelemetryTests.RejectsInvalidResponse(&quot;{\&quot;state\&quot;:\&quot;Tenang\&quot;,\&quot;predicted_state\&quot;:\&quot;Lain\&quot;,\&quot;confidence\&quot;:0.8}&quot;)" methodname="RejectsInvalidResponse" classname="UdpTelemetryTests" runstate="Runnable" seed="994492465" result="Passed" start-time="2026-12-16 12:45:19Z" end-time="2026-12-16 12:45:19Z" duration="0.000116" asserts="0">
+            <properties>
+              <property name="retryIteration" value="0" />
+              <property name="repeatIteration" value="0" />
+            </properties>
+          </test-case>
+        </test-suite>
+        <test-case id="1030" name="RestartClearsPredictionAndRejectsRepliesFromPreviousRun" fullname="UdpTelemetryTests.RestartClearsPredictionAndRejectsRepliesFromPreviousRun" methodname="RestartClearsPredictionAndRejectsRepliesFromPreviousRun" classname="UdpTelemetryTests" runstate="Runnable" seed="2019555463" result="Passed" start-time="2026-12-16 12:45:19Z" end-time="2026-12-16 12:45:19Z" duration="0.007463" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+          <output><![CDATA[Saving results to: C:/Users/HYPE AMD/AppData/LocalLow/DefaultCompany/Proyek SE Kelompok 1\TestResults.xml
+]]></output>
+        </test-case>
+      </test-suite>
+    </test-suite>
+  </test-suite>
+</test-run>

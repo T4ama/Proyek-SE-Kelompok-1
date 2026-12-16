@@ -19,7 +19,7 @@ public sealed class PemicuPlafon : MonoBehaviour
         if (plafon.GetBool("Mulai")) return;
 
         // Undi hanya saat masuk. Jika gagal, pemain harus keluar lalu masuk lagi.
-        if (Random.Range(0, 100) < peluangPersen)
+        if (DecisionRules.SamplePercent(peluangPersen))
             plafon.SetBool("Mulai", true);
     }
 }

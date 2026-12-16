@@ -1,4 +1,3 @@
-using Unity.Profiling;
 using UnityEngine;
 #if ENABLE_INPUT_SYSTEM
 using UnityEngine.InputSystem;
@@ -16,8 +15,7 @@ public class PerformanceMonitor : MonoBehaviour
     public KeyCode toggleKey = KeyCode.F3;
 #endif
 
-    private float deltaTime;
-    private ProfilerRecorder trianglesRecorder;
+    private FrameMetrics metrics;
     private static GUIStyle labelStyle;
 
     private void OnEnable()
@@ -27,18 +25,18 @@ public class PerformanceMonitor : MonoBehaviour
             enabled = false;
             return;
         }
-        trianglesRecorder = ProfilerRecorder.StartNew(ProfilerCategory.Render, "Triangles Count");
+        metrics = new FrameMetrics();
     }
 
     private void OnDisable()
     {
-        if (trianglesRecorder.Valid)
-            trianglesRecorder.Dispose();
+        metrics?.Dispose();
+        metrics = null;
     }
 
     private void Update()
     {
-        deltaTime += (Time.unscaledDeltaTime - deltaTime) * 0.1f;
+        metrics.Sample(Time.unscaledDeltaTime);
 
 #if ENABLE_INPUT_SYSTEM
         if (Keyboard.current != null && Keyboard.current[toggleKey].wasPressedThisFrame)
@@ -54,8 +52,8 @@ public class PerformanceMonitor : MonoBehaviour
         if (!showMonitor)
             return;
 
-        float frameTimeMs = deltaTime * 1000f;
-        long triangles = trianglesRecorder.Valid ? trianglesRecorder.LastValue : 0;
+        float frameTimeMs = metrics.Milliseconds;
+        long triangles = metrics.Triangles;
         GambarPanel(true, fontSize, $"Waktu Bingkai: {frameTimeMs:0.00} ms",
             $"Segitiga: {triangles:N0} / {triangleBudget:N0}", $"Tekan {toggleKey} untuk tampil/sembunyi");
     }

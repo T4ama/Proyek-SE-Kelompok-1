@@ -1,0 +1,28 @@
+﻿ArgumentOutOfRangeException: Index was out of range. Must be non-negative and less than the size of the collection.
+  at UnityEditor.Search.SearchDatabase+<EnumerateAll>d__78.MoveNext () [0x00089] in <0e56a7249b2646c28fd53cac01412ebf>:0 
+K1_PASS Safe
+[PemainDesktop] Spawn acak: Point_07
+K1_PASS Sim HUD
+K1_CFG 640x480 bias 2 Urinal 13.49318 True,Urinal 13.49318 True,Urinal 13.49318 True,Urinal 13.49318 True
+K1_MESH 1357 7580660
+K1_LOD Urinal (0.10, 0.10, 0.10) (43.51, 0.14, 0.36)
+K1_LOD Urinal (0.10, 0.10, 0.10) (44.51, 0.14, 0.34)
+K1_LOD Urinal (0.10, 0.10, 0.10) (45.48, 0.14, 0.33)
+K1_LOD Urinal (0.10, 0.10, 0.10) (46.51, 0.14, 0.31)
+K1_PASS Rules
+K1_PASS enabled
+[AI UDP] state=Tenang | predicted_state=Tenang | confidence=97.83 %
+K1_DATA True Tenang 0.9783368
+K1_PASS live UDP
+K1_PASS Ragu
+K1_PASS Panik
+K1_PASS Damage sound
+K1_PASS HP
+K1_PASS timeout
+[PemainDesktop] Spawn acak: Point_07
+K1_PASS restart
+[AI UDP] state=Tenang | predicted_state=Tenang | confidence=97.83 %
+K1_RESTART_AI True Tenang
+K1_PASS live restart
+K1_PASS exit
+K1_PASS return
