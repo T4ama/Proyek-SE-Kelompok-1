@@ -8,9 +8,7 @@
 //          Esc = lepas kursor, klik kiri = kunci kursor lagi.
 //
 // Event yang dipicu:
-//   - Pintu FireDoor membuka sendiri saat pemain mendekat (trigger di depan pintu).
-//   - Pintu yang dianimasikan lewat Animator: dibuka/ditutup dengan menyetel parameter Bool "Open" pada Animator
-//     di dalam objek pintu (nama animatorBoolName). Dipicu dengan tombol E atau otomatis saat mendekat.
+//   - Benda ber-Rigidbody (kursi, kardus, tas) bergeser saat didorong pemain (pushObjects, pushForce).
 //   - ExitZone (trigger bertag "Exit") -> pemain dianggap selamat, UnityEvent onReachedExit dipanggil.
 //   - Trigger di dalam objek bernama "Event_..." (mis. Event_PlafonRuntuh/Pemicu) menyetel parameter Bool "Mulai"
 //     pada Animator objek itu menjadi true, sehingga animasi event berjalan.
@@ -35,6 +33,12 @@ public class SimplePlayer : MonoBehaviour
     public float eyeHeight = 1.6f;
     public bool spawnAtStartPoint = true;
 
+    [Header("Dorong objek")]
+    public bool pushObjects = true;
+    [Tooltip("Gaya dorong (Newton) saat berjalan, dikali (kecepatan / walkSpeed) sehingga berlari mendorong lebih kuat. " +
+             "Dengan gesekan bawaan, benda di atas sekitar 13 kg pada 80 N tidak akan bergeser.")]
+    public float pushForce = 80f;
+
     [Header("Pintu")]
     public float interactDistance = 2.2f;
     [Tooltip("Nama parameter Bool pada Animator pintu buatan sendiri.")]
@@ -57,11 +61,16 @@ public class SimplePlayer : MonoBehaviour
     public UnityEvent onReachedExit;
     public UnityEvent onDied;
 
+    // Dipanggil setiap kali pemain menekan tombol ulang (R). SceneLoader memakainya untuk membatalkan
+    // perpindahan scene yang masih menunggu (mis. kembali ke safe room setelah mati atau selamat).
+    public static event System.Action OnAnyRestart;
+
     private CharacterController cc;
     private TelemetryExtractor telemetry;
     private Camera cam;
     private float pitch;
     private float verticalVelocity;
+    private float moveSpeed;          // kecepatan yang diminta input saat ini (0 bila diam), dipakai untuk kekuatan dorong
     private float health;
     private float smoke;
     private float startTime;
@@ -85,7 +94,7 @@ public class SimplePlayer : MonoBehaviour
         cc.height = 1.8f;
         cc.radius = 0.3f;
         cc.center = new Vector3(0f, 0.9f, 0f);
-        cc.stepOffset = 0.3f;
+        cc.stepOffset = 0.15f;
 
         if (gameObject.tag == "Untagged") gameObject.tag = "Player";
 
@@ -125,7 +134,11 @@ public class SimplePlayer : MonoBehaviour
 
     private void Update()
     {
-        if (RestartPressed()) ResetRun();
+        if (RestartPressed())
+        {
+            ResetRun();
+            if (OnAnyRestart != null) OnAnyRestart();
+        }
         HandleCursor();
 
         if (dead || finished)
@@ -166,7 +179,32 @@ public class SimplePlayer : MonoBehaviour
         verticalVelocity += gravity * Time.deltaTime;
 
         float speed = SprintHeld() ? sprintSpeed : walkSpeed;
+        moveSpeed = m.sqrMagnitude > 0.0001f ? speed : 0f;
         cc.Move((dir * speed + Vector3.up * verticalVelocity) * Time.deltaTime);
+    }
+
+    // CharacterController tidak mendorong Rigidbody dengan sendirinya. Callback ini dipanggil setiap kali
+    // cc.Move() menyentuh sebuah collider; di sini benda ber-Rigidbody (non-kinematic) diberi dorongan.
+    // Sebaliknya, benda yang bergerak tidak bisa mendorong balik pemain (CharacterController tidak terpengaruh gaya).
+    private void OnControllerColliderHit(ControllerColliderHit hit)
+    {
+        if (!pushObjects || moveSpeed <= 0f) return;
+
+        Rigidbody body = hit.collider.attachedRigidbody;
+        if (body == null || body.isKinematic) return;
+
+        // Berdiri di atas benda atau menekannya dari atas: tidak didorong.
+        if (hit.moveDirection.y < -0.3f) return;
+
+        Vector3 dir = new Vector3(hit.moveDirection.x, 0f, hit.moveDirection.z);
+        if (dir.sqrMagnitude < 0.0001f) return;
+        dir.Normalize();
+
+        // Titik dorong diratakan ke tinggi pusat massa: benda bergeser dan berputar, tetapi tidak mudah terguling.
+        // Dikali deltaTime karena dipanggil tiap frame; jumlah impuls per detik sama di FPS berapa pun.
+        Vector3 point = new Vector3(hit.point.x, body.worldCenterOfMass.y, hit.point.z);
+        float force = pushForce * (moveSpeed / Mathf.Max(0.1f, walkSpeed));
+        body.AddForceAtPosition(dir * force * Time.deltaTime, point, ForceMode.Impulse);
     }
 
     private void ResetRun()
@@ -196,14 +234,6 @@ public class SimplePlayer : MonoBehaviour
         RaycastHit hit;
         if (!Physics.Raycast(cam.transform.position, cam.transform.forward, out hit, interactDistance, ~0, QueryTriggerInteraction.Ignore))
             return;
-
-        FireDoor fd = hit.collider.GetComponentInParent<FireDoor>();
-        if (fd != null)
-        {
-            hint = fd.locked ? "Pintu terkunci" : "[E] " + (fd.IsOpen ? "Tutup" : "Buka") + " pintu";
-            if (!fd.locked && InteractPressed()) fd.Toggle();
-            return;
-        }
 
         Transform root = FindRoot(hit.collider.transform, "Pintu");
         if (root == null) return;
@@ -294,7 +324,6 @@ public class SimplePlayer : MonoBehaviour
 
     private void AutoDoor(Collider trigger, bool open)
     {
-        if (trigger.GetComponentInParent<FireDoor>() != null) return;   // FireDoor mengurus dirinya sendiri
         Transform root = FindRoot(trigger.transform, "Pintu");
         if (root == null) return;
 
