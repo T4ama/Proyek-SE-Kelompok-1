@@ -2,25 +2,16 @@ using System.Collections.Generic;
 using UnityEngine;
 
 [DisallowMultipleComponent]
-public sealed class TelemetryExtractor : MonoBehaviour
+public sealed class TelemetryExtractor : MonoBehaviour, IMotionSamples
 {
     private readonly TelemetryWindow window = new TelemetryWindow();
 
     public event System.Action<float, float, int, int> OnWindowSampled;
     public bool HesitationLook => window.HesitationLook;
 
-    private void OnControllerColliderHit(ControllerColliderHit hit)
+    public void RecordCollision(EntityId id)
     {
-        if (!isActiveAndEnabled || hit.normal.y > 0.65f) return;
-
-        var obstacle = hit.gameObject;
-        // Simulation Room belum memakai tag Wall, Desk, dan Debris dari prototipe.
-        if (obstacle.tag is "Wall" or "Desk" or "Debris" ||
-            obstacle.name == "Meja_Papan" ||
-            obstacle.transform.parent?.name is "Walls_Dalam" or "Walls_Luar" or "Tumpukan")
-        {
-            window.RegisterCollision(obstacle.GetEntityId(), Time.time);
-        }
+        if (isActiveAndEnabled) window.RegisterCollision(id, Time.time);
     }
 
     public void RecordFrame(Vector3 displacement, Vector2 lookDelta)

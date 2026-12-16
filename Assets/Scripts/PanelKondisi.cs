@@ -17,17 +17,18 @@ public class PanelKondisi : MonoBehaviour
     [SerializeField] Color warnaWaktuNormal = Color.white;
     [SerializeField] Color warnaWaktuMerah = new Color(0.91f, 0.30f, 0.24f);
 
-    PemainDesktop pemain;
-    UdpTelemetryClient python;
+    IRunReadings pemain;
+    IClassification klasifikasi;
     KondisiPemain kondisi;
     int detikTerakhir = -1;
     float hpTerakhir = -1f;
 
-    void Awake()
+    void Start()
     {
-        pemain = GetComponentInParent<PemainDesktop>();
-        python = pemain.GetComponent<UdpTelemetryClient>();
-        kondisi = pemain.GetComponent<KondisiPemain>();
+        pemain = GetComponentInParent<IRunProvider>()?.Readings;
+        if (pemain == null) { enabled = false; return; }
+        klasifikasi = GetComponentInParent<IClassification>();
+        kondisi = GetComponentInParent<KondisiPemain>();
     }
 
     void LateUpdate()
@@ -48,17 +49,17 @@ public class PanelKondisi : MonoBehaviour
 
     void OnGUI()
     {
-        if (python != null && python.IsConnected)
+        if (klasifikasi != null && klasifikasi.IsConnected)
         {
-            PerformanceMonitor.GambarPanel(false, 18, $"Kondisi: {python.State}",
-                $"Prediksi: {python.PredictedState}", $"Keyakinan: {python.Confidence * 100f:0.0}%");
+            PerformanceMonitor.GambarPanel(false, 18, $"Kondisi: {klasifikasi.State}",
+                $"Prediksi: {klasifikasi.PredictedState}", $"Keyakinan: {klasifikasi.Confidence * 100f:0.0}%");
         }
         else
         {
             string lokal = kondisi.Sekarang == KondisiPemain.Kondisi.RaguRagu
                 ? "Ragu-ragu" : kondisi.Sekarang.ToString();
             PerformanceMonitor.GambarPanel(false, 18, $"Kondisi lokal: {lokal}",
-                "Menunggu data Python", "Keyakinan: --");
+                "Menunggu hasil klasifikasi", "Keyakinan: --");
         }
     }
 

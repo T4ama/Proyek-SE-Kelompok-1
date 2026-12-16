@@ -1,6 +1,6 @@
 using UnityEngine;
 
-// Satu jam untuk waktu tempuh pemain dan hitung mundur HUD.
+// Satu acuan waktu untuk durasi berjalan dan sisa interval.
 [System.Serializable]
 public class WaktuPermainan
 {

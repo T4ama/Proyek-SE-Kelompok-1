@@ -77,7 +77,7 @@ class HysteresisFilter:
                  and omega is not None and omega >= self.config.hesitation_omega)
                 or repeated
             )
-            # Beri satu jendela tambahan jika pemain hanya menoleh sambil berjalan.
+            # Beri satu jendela tambahan untuk perubahan orientasi selama gerak maju.
             if self._candidate_label != 1:
                 self._walking_look_only = True
                 self._look_confirmed = False
