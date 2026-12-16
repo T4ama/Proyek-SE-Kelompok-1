@@ -22,6 +22,26 @@ public class KondisiPemain : MonoBehaviour
     public Kondisi Sekarang { get; private set; }
     public event Action<Kondisi> OnKondisiBerubah;
     private UdpTelemetryClient klienAI;
+    private TelemetryExtractor telemetri;
+    private const float StresPerBenturan = 5f;
+    private bool adaPemicu;
+
+    void OnEnable()
+    {
+        if (TryGetComponent(out telemetri))
+            telemetri.OnWindowSampled += CatatBenturan;
+    }
+
+    void OnDisable()
+    {
+        if (telemetri != null)
+            telemetri.OnWindowSampled -= CatatBenturan;
+    }
+
+    void CatatBenturan(float v, float omega, int jumlah, int putaran)
+    {
+        if (jumlah > 0) TambahStres(jumlah * StresPerBenturan);
+    }
 
     void Start()
     {
@@ -31,6 +51,7 @@ public class KondisiPemain : MonoBehaviour
 
     public void ResetKondisi()
     {
+        adaPemicu = false;
         // Atur stres awal sesuai kondisi awal yang dipilih
         if (kondisiAwal == Kondisi.Panik) stres = batasPanik;
         else if (kondisiAwal == Kondisi.RaguRagu) stres = batasRagu;
@@ -38,16 +59,19 @@ public class KondisiPemain : MonoBehaviour
         Perbarui(true);
     }
 
-    void Update()
+    // Tunggu semua pemicu dari Update pemain sebelum memulihkan stres.
+    void LateUpdate() => AkhiriFrame(Time.deltaTime);
+
+    void AkhiriFrame(float durasi)
     {
-        // Kalau tidak ada pemicu (api dekat, barang jatuh), stres pelan-pelan turun
-        stres = Mathf.Max(0f, stres - turunSaatAman * Time.deltaTime);
+        if (!adaPemicu) stres = Mathf.Max(0f, stres - turunSaatAman * durasi);
+        adaPemicu = false;
         Perbarui(false);
     }
 
-    // Dipanggil script lain, contoh dari trigger api: kondisi.TambahStres(20);
     public void TambahStres(float jumlah)
     {
+        if (jumlah > 0f) adaPemicu = true;
         stres = Mathf.Clamp(stres + jumlah, 0f, 100f);
         Perbarui(false);
     }

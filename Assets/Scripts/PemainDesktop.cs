@@ -378,13 +378,19 @@ public class PemainDesktop : MonoBehaviour
         }
 
         asap = FireSource.SmokeAt(transform.position + Vector3.up * 1.2f);
+        TerapkanPaparan(FireSource.HeatAt(transform.position), asap, Time.deltaTime);
+    }
 
+    void TerapkanPaparan(bool panas, float kepadatanAsap, float durasi)
+    {
         float dps = 0f;
-        if (FireSource.HeatAt(transform.position)) dps += damagePanasPerDetik;
-        if (asap > batasAsap) dps += damageAsapPerDetik * asap;
+        if (panas) dps += damagePanasPerDetik;
+        if (kepadatanAsap > batasAsap) dps += damageAsapPerDetik * kepadatanAsap;
         if (dps <= 0f) return;
 
-        nyawa -= dps * Time.deltaTime;
+        float kerusakan = Mathf.Min(nyawa, dps * durasi);
+        nyawa -= kerusakan;
+        if (kondisi != null && kondisi.isActiveAndEnabled) kondisi.TambahStres(kerusakan);
         if (nyawa <= 0f)
         {
             nyawa = 0f;
