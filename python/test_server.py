@@ -36,6 +36,10 @@ class UdpServerTests(unittest.TestCase):
             b'{"features": [1, Infinity, 3, 4]}',
             b'{"features": [1e100, 0, 0, 0]}',
             b'{"features": [1, 2, 3.5, 4]}',
+            b'{"features": [1, 2, 3, 4], "run_id": true}',
+            b'{"features": [1, 2, 3, 4], "run_id": -1}',
+            b'{"features": [1, 2, 3, 4], "hesitation_look": "false"}',
+            b'{"features": [1, 2, 3, 4], "hesitation_look": 1}',
             b'{"features": [1, 2, 3, 4]}'.ljust(4097),
         ):
             with self.subTest(packet=packet[:60]):
@@ -63,12 +67,13 @@ class UdpServerTests(unittest.TestCase):
                     address = ("127.0.0.1", int(ready.get(timeout=5).rsplit(":", 1)[-1]))
                     packet = b'{"features": [0.64, 55, 0, 0]}'
 
-                    def check_reply(state):
+                    def check_reply(state, run_id=None):
                         client.sendto(packet, address)
                         response, sender = client.recvfrom(4096)
                         self.assertEqual(sender, address)
                         self.assertEqual(json.loads(response), {
                             "state": state, "predicted_state": "Ragu-Ragu", "confidence": 0.85,
+                            **({"run_id": run_id} if run_id is not None else {}),
                         })
 
                     check_reply("Tenang")
@@ -80,5 +85,20 @@ class UdpServerTests(unittest.TestCase):
                     check_reply("Tenang")
                     check_reply("Tenang")
                     check_reply("Ragu-Ragu")
+                    packet = b'{"features":[0.64,55,0,0],"run_id":101}'
+                    for state in ("Tenang", "Tenang", "Ragu-Ragu"):
+                        check_reply(state, 101)
+                    sleep(1.05)
+                    check_reply("Ragu-Ragu", 101)
+                    packet = b'{"features":[0.64,55,0,0],"run_id":102}'
+                    check_reply("Tenang", 102)
+                    client.sendto(b'{"features":[0.64,55,0,0],"run_id":101}', address)
+                    check_reply("Tenang", 102)
+                    check_reply("Ragu-Ragu", 102)
+                    packet = b'{"features":[0.64,55,0,0],"run_id":103,"hesitation_look":false}'
+                    for _ in range(4):
+                        check_reply("Tenang", 103)
+                    packet = packet.replace(b"false", b"true")
+                    check_reply("Ragu-Ragu", 103)
                 finally:
                     server.terminate()

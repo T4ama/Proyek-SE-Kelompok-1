@@ -7,6 +7,7 @@ public sealed class TelemetryExtractor : MonoBehaviour
     private readonly TelemetryWindow window = new TelemetryWindow();
 
     public event System.Action<float, float, int, int> OnWindowSampled;
+    public bool HesitationLook => window.HesitationLook;
 
     private void OnControllerColliderHit(ControllerColliderHit hit)
     {
@@ -30,9 +31,6 @@ public sealed class TelemetryExtractor : MonoBehaviour
         if (!sample.HasValue) return;
 
         var (v, omega, C, R) = sample.Value;
-#if UNITY_EDITOR
-        Debug.Log($"[AI] v={v:F2} m/s | omega={omega:F2} °/s | C={C} | R={R}", this);
-#endif
         OnWindowSampled?.Invoke(v, omega, C, R);
     }
 
@@ -46,6 +44,14 @@ public sealed class TelemetryWindow
     private const float CollisionCooldown = 0.2f;
     private const float TurnThreshold = 150f;
     private const float TurnIdleGap = 0.2f;
+    private const float SweepAngle = 35f;
+    private const double SweepDuration = 1.5;
+    private readonly Queue<double> sweepStarts = new Queue<double>(3);
+    private double clock, lowTime, highTime;
+    private float lookYaw, low, high;
+    private int sweepDirection;
+    private bool patternFound;
+    public bool HesitationLook { get; private set; }
     private readonly Dictionary<EntityId, float> nextCollisionAt = new Dictionary<EntityId, float>();
     private float elapsed;
     private float distance;
@@ -70,13 +76,42 @@ public sealed class TelemetryWindow
         float deltaYaw = Mathf.DeltaAngle(0f, lookDelta.x);
         angle += Mathf.Abs(deltaYaw) + Mathf.Abs(lookDelta.y);
         TrackTurn(deltaYaw, dt);
+        TrackLook(deltaYaw, dt);
         elapsed += dt;
         if (elapsed < WindowSeconds) return null;
 
         var sample = (distance / elapsed, angle / elapsed, collisions, reversals);
+        HesitationLook = patternFound;
+        patternFound = false;
         // Jeda benturan dan putaran yang belum selesai bisa melewati batas sampel.
         ClearSample();
         return sample;
+    }
+
+    private void TrackLook(float deltaYaw, float dt)
+    {
+        clock += dt;
+        lookYaw += deltaYaw;
+        if (lookYaw <= low) { low = lookYaw; lowTime = clock; }
+        if (lookYaw >= high) { high = lookYaw; highTime = clock; }
+
+        // Satu gerakan panjang searah hanya dihitung sekali.
+        if (sweepDirection <= 0 && lookYaw - low >= SweepAngle)
+            sweepDirection = 1;
+        else if (sweepDirection >= 0 && high - lookYaw >= SweepAngle)
+            sweepDirection = -1;
+        else return;
+
+        sweepStarts.Enqueue(sweepDirection > 0 ? lowTime : highTime);
+        low = high = lookYaw;
+        lowTime = highTime = clock;
+        while (sweepStarts.Count > 0 && clock - sweepStarts.Peek() > SweepDuration)
+            sweepStarts.Dequeue();
+        if (sweepStarts.Count == 3)
+        {
+            patternFound = true;
+            sweepStarts.Dequeue();
+        }
     }
 
     private void TrackTurn(float deltaYaw, float dt)
@@ -111,5 +146,10 @@ public sealed class TelemetryWindow
         ClearSample();
         ResetTurn();
         nextCollisionAt.Clear();
+        sweepStarts.Clear();
+        clock = lowTime = highTime = 0;
+        lookYaw = low = high = 0f;
+        sweepDirection = 0;
+        HesitationLook = patternFound = false;
     }
 }

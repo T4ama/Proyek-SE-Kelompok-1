@@ -393,6 +393,8 @@ GameObject:
   - component: {fileID: 7108293273020121915}
   - component: {fileID: 4361885244909625329}
   - component: {fileID: 5938359443956628254}
+  - component: {fileID: 7904531562935411601}
+  - component: {fileID: 7904531562935411602}
   - component: {fileID: 7913654159699823707}
   m_Layer: 0
   m_Name: Pemain
@@ -456,12 +458,36 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PemainDesktop
   kepala: {fileID: 2884974340412714030}
-  kecepatan: 1.4
-  pengaliLari: 2
+  kecepatan: 1.7
+  pengaliLari: 1.529412
   kepekaanMouse: 2
   kondisi: {fileID: 7913654159699823707}
-  pengaliPanik: 1.3
-  pengaliRagu: 0.6
+  pengaliPanik: 1
+  pengaliRagu: 1
+--- !u!114 &7904531562935411601
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5016448522407296408}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 35599f9e3d8a4589a5382432008c348f, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::TelemetryExtractor
+--- !u!114 &7904531562935411602
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5016448522407296408}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b51e6afaf90643ca88f127596d31c825, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::UdpTelemetryClient
 --- !u!114 &7913654159699823707
 MonoBehaviour:
   m_ObjectHideFlags: 0

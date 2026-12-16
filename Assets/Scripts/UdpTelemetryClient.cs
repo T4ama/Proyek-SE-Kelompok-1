@@ -27,6 +27,7 @@ public sealed class UdpTelemetryClient : MonoBehaviour
         {
             session.Open();
             telemetry.OnWindowSampled += Send;
+            PemainDesktop.OnAnyRestart += session.BeginRun;
         }
         catch (SocketException error)
         {
@@ -37,7 +38,7 @@ public sealed class UdpTelemetryClient : MonoBehaviour
 
     private void Send(float v, float omega, int c, int r)
     {
-        try { session.Send(v, omega, c, r); }
+        try { session.Send(v, omega, c, r, telemetry.HesitationLook); }
         catch (SocketException error) { Debug.LogWarning($"[AI] UDP gagal kirim: {error.Message}", this); }
     }
 
@@ -53,6 +54,7 @@ public sealed class UdpTelemetryClient : MonoBehaviour
     private void OnDisable()
     {
         if (telemetry != null) telemetry.OnWindowSampled -= Send;
+        if (session != null) PemainDesktop.OnAnyRestart -= session.BeginRun;
         session?.Dispose();
         session = null;
     }
@@ -61,6 +63,7 @@ public sealed class UdpTelemetryClient : MonoBehaviour
 public sealed class TelemetryUdpSession : IDisposable
 {
     private UdpClient socket;
+    private long runId;
     private float lastReply = float.NegativeInfinity;
     public string State { get; private set; }
     public string PredictedState { get; private set; }
@@ -69,17 +72,30 @@ public sealed class TelemetryUdpSession : IDisposable
 
     public void Open()
     {
+        BeginRun();
         socket = new UdpClient(new IPEndPoint(IPAddress.Loopback, 5006));
         socket.Connect(IPAddress.Loopback, 5005);
         socket.Client.Blocking = false;
     }
 
-    public static byte[] Encode(float v, float omega, int c, int r) =>
-        Encoding.UTF8.GetBytes(FormattableString.Invariant($"{{\"features\":[{v:F4},{omega:F4},{c},{r}]}}"));
-
-    public void Send(float v, float omega, int c, int r)
+    public void BeginRun()
     {
-        byte[] packet = Encode(v, omega, c, r);
+        runId = Math.Max(DateTime.UtcNow.Ticks, runId + 1);
+        lastReply = float.NegativeInfinity;
+        State = PredictedState = null;
+        Confidence = 0f;
+    }
+
+    public byte[] Encode(float v, float omega, int c, int r, bool hesitationLook = false)
+    {
+        string id = runId == 0 ? "" : $",\"run_id\":{runId}";
+        string look = hesitationLook ? "true" : "false";
+        return Encoding.UTF8.GetBytes(FormattableString.Invariant($"{{\"features\":[{v:F4},{omega:F4},{c},{r}],\"hesitation_look\":{look}{id}}}"));
+    }
+
+    public void Send(float v, float omega, int c, int r, bool hesitationLook)
+    {
+        byte[] packet = Encode(v, omega, c, r, hesitationLook);
         socket.Send(packet, packet.Length);
     }
 
@@ -107,6 +123,7 @@ public sealed class TelemetryUdpSession : IDisposable
         try { reply = JObject.Parse(json); }
         catch (JsonException) { return false; }
 
+        if (runId != 0 && !JToken.DeepEquals(reply["run_id"], new JValue(runId))) return false;
         string state = reply["state"]?.ToString();
         string prediction = reply["predicted_state"]?.ToString();
         var score = reply["confidence"];

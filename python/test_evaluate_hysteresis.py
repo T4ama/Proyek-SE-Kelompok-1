@@ -21,11 +21,11 @@ class ReplayTests(unittest.TestCase):
         self.assertEqual(filtered, [0, 0, 0, 2] * 2)
 
     def test_low_confidence_interrupts_streak(self):
-        rows = [(1.7, 70, 2, 0, 1, "A")] * 6
+        rows = [(1.7, 70, 0, 0, 1, "A")] * 7
         high = [0.1, 0.85, 0.05]
-        raw, filtered = replay(rows, [high, high, [0.21, 0.79, 0], high, high, high])
-        self.assertEqual(raw, [1] * 6)
-        self.assertEqual(filtered, [0, 0, 0, 0, 0, 1])
+        raw, filtered = replay(rows, [high, high, [0.21, 0.79, 0], high, high, high, high])
+        self.assertEqual(raw, [1] * 7)
+        self.assertEqual(filtered, [0, 0, 0, 0, 0, 0, 1])
 
     def test_missed_segment_and_session_boundary_do_not_inflate_delay(self):
         actual = [0, 0, 1, 1, 2, 2, 0, 0]

@@ -15,12 +15,17 @@ class HysteresisConfig:
     hesitation_turns: int = 2
     hesitation_confidence: float = 0.80
     hesitation_windows: int = 3
+    confirm_walking_look: bool = True
     panic_turns: int = 3
+    recover_hesitation: bool = True
+    calm_windows_after_hesitation: int = 2
 
 
 ORIGINAL_CONFIG = HysteresisConfig(
     hesitation_speed=0.65, hesitation_omega=55.0, hesitation_turns=2,
     hesitation_confidence=0.85, hesitation_windows=3, panic_turns=3,
+    recover_hesitation=False, confirm_walking_look=False,
+    calm_windows_after_hesitation=3,
 )
 
 
@@ -34,6 +39,9 @@ class HysteresisFilter:
         """Putuskan rangkaian jendela tanpa mengubah status resmi."""
         self._candidate_label: int | None = None
         self._candidate_count = 0
+        self._walking_look_only = False
+        self._look_confirmed = False
+        self._repeated_windows = 0
         self._calm_recovery_count = 0
 
     def update(
@@ -44,9 +52,10 @@ class HysteresisFilter:
         omega: float | None = None, #laju perubahan sudut pandang
         c_count: int = 0, #jumlah benturan
         r_count: int = 0, #jumlah putar balik pandangan horizontal
+        hesitation_look: bool | None = None,  # CSV dan klien lama tidak menyimpan pola sapuan.
     ) -> str:
         if (
-            self._official_label == 2
+            (self._official_label == 2 or (self._official_label == 1 and self.config.recover_hesitation))
             and v is not None and v < 0.5
             and omega is not None and omega < 45.0
         ):
@@ -58,16 +67,27 @@ class HysteresisFilter:
         else:
             self._calm_recovery_count = 0
 
-        required_windows = 3
+        required_windows = self.config.calm_windows_after_hesitation if self._official_label == 1 else 3
         qualifies = predicted_label == 0 and confidence >= 0.80
         if predicted_label == 1:
             required_windows = self.config.hesitation_windows
+            repeated = c_count >= 2 or r_count >= self.config.hesitation_turns
             qualifies = confidence >= self.config.hesitation_confidence and (
                 (v is not None and v < self.config.hesitation_speed
                  and omega is not None and omega >= self.config.hesitation_omega)
-                or c_count >= 2
-                or r_count >= self.config.hesitation_turns
+                or repeated
             )
+            # Beri satu jendela tambahan jika pemain hanya menoleh sambil berjalan.
+            if self._candidate_label != 1:
+                self._walking_look_only = True
+                self._look_confirmed = False
+                self._repeated_windows = 0
+            self._look_confirmed |= hesitation_look is True
+            self._repeated_windows = self._repeated_windows + 1 if repeated else 0
+            if repeated or v is None or v < ORIGINAL_CONFIG.hesitation_speed:
+                self._walking_look_only = False
+            if self.config.confirm_walking_look and self._official_label == 0 and self._walking_look_only:
+                required_windows += 1
         elif predicted_label == 2:
             required_windows = 4
             panic_indicators = (
@@ -87,7 +107,12 @@ class HysteresisFilter:
             self._candidate_label = predicted_label
             self._candidate_count = 1
 
-        if self._candidate_count == required_windows:
+        # Satu pola lengkap cukup untuk rangkaian ini. C/R tetap jalur mandiri.
+        if (predicted_label == 1 and hesitation_look is not None
+                and not self._look_confirmed and self._repeated_windows < required_windows):
+            return LABEL_TO_STATE[self._official_label]
+
+        if self._candidate_count >= required_windows:
             self._official_label = predicted_label
             self.interrupt()
 
