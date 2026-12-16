@@ -5,7 +5,6 @@
 // Jeda delay memberi waktu agar spanduk "SELAMAT" / "Anda tidak selamat" terbaca.
 //
 // Bila pemain menekan R (ulangi) selama jeda, perpindahan dibatalkan dan simulasi diulang di scene ini.
-// Ini memerlukan SimplePlayer.OnAnyRestart (lihat SimplePlayer.cs yang diperbarui).
 
 using System.Collections;
 using UnityEngine;
@@ -20,11 +19,13 @@ public class SceneLoader : MonoBehaviour
     private void OnEnable()
     {
         SimplePlayer.OnAnyRestart += Cancel;
+        PemainDesktop.OnAnyRestart += Cancel;
     }
 
     private void OnDisable()
     {
         SimplePlayer.OnAnyRestart -= Cancel;
+        PemainDesktop.OnAnyRestart -= Cancel;
     }
 
     // Memuat sceneName setelah delay detik.

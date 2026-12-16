@@ -26,6 +26,11 @@ public class KondisiPemain : MonoBehaviour
     void Start()
     {
         klienAI = GetComponent<UdpTelemetryClient>();
+        ResetKondisi();
+    }
+
+    public void ResetKondisi()
+    {
         // Atur stres awal sesuai kondisi awal yang dipilih
         if (kondisiAwal == Kondisi.Panik) stres = batasPanik;
         else if (kondisiAwal == Kondisi.RaguRagu) stres = batasRagu;
@@ -64,7 +69,6 @@ public class KondisiPemain : MonoBehaviour
         {
             Sekarang = baru;
             OnKondisiBerubah?.Invoke(baru);
-            Debug.Log("Kondisi pemain: " + baru);
         }
     }
 }
