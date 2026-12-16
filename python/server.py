@@ -27,7 +27,7 @@ def make_predictor(model):
     return predict
 
 
-def decode_features(packet: bytes) -> tuple[float, float, int, int]:
+def decode_packet(packet: bytes) -> tuple[tuple[float, float, int, int], int | None, bool | None]:
     if len(packet) > MAX_PACKET_SIZE:
         raise ValueError("Paket telemetri melebihi 4096 byte.")
 
@@ -45,7 +45,17 @@ def decode_features(packet: bytes) -> tuple[float, float, int, int]:
     v, omega, c_count, r_count = features
     if c_count % 1 or r_count % 1:
         raise ValueError("C dan R harus bilangan bulat.")
-    return float(v), float(omega), int(c_count), int(r_count)
+    run_id = payload.get("run_id")
+    if "run_id" in payload and (type(run_id) is not int or not 0 < run_id < 2**63):
+        raise ValueError("run_id harus berupa bilangan bulat positif 64 bit.")
+    look = payload.get("hesitation_look")
+    if "hesitation_look" in payload and not isinstance(look, bool):
+        raise ValueError("hesitation_look harus berupa boolean.")
+    return (float(v), float(omega), int(c_count), int(r_count)), run_id, look
+
+
+def decode_features(packet: bytes) -> tuple[float, float, int, int]:
+    return decode_packet(packet)[0]
 
 
 def run_server(
@@ -56,6 +66,7 @@ def run_server(
     """Jalankan UDP lokal dengan fungsi yang mengembalikan label dan confidence."""
     hysteresis = HysteresisFilter()
     client_address = None
+    current_run = None
     last_window_at = None
 
     with socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as sock:
@@ -75,15 +86,21 @@ def run_server(
 
             received_at = monotonic()
             try:
-                features = decode_features(packet)
+                features, run_id, look = decode_packet(packet)
             except ValueError:
                 if address == client_address:
                     hysteresis.interrupt()
                     last_window_at = None
                 continue
 
-            if client_address is not None and address != client_address:
+            # Paket terlambat dari permainan sebelumnya tidak boleh mereset sesi aktif.
+            if address == client_address and current_run is not None and (
+                run_id is None or run_id < current_run
+            ):
+                continue
+            if address != client_address or run_id != current_run:
                 hysteresis = HysteresisFilter()
+                current_run = run_id
             elif last_window_at is not None and received_at - last_window_at > MAX_WINDOW_GAP:
                 hysteresis.interrupt()
 
@@ -91,10 +108,12 @@ def run_server(
             last_window_at = received_at
             predicted_label, confidence = predict(features)
             response = {
-                "state": hysteresis.update(predicted_label, confidence, *features),
+                "state": hysteresis.update(predicted_label, confidence, *features, hesitation_look=look),
                 "predicted_state": LABEL_TO_STATE[predicted_label],
                 "confidence": confidence,
             }
+            if run_id is not None:
+                response["run_id"] = run_id
             try:
                 sock.sendto(json.dumps(response).encode("utf-8"), (address[0], send_port))
             except ConnectionResetError:
